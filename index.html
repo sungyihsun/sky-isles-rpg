@@ -148,15 +148,29 @@ button:focus-visible{outline:3px solid white;outline-offset:3px}
 @media(max-width:840px){#tourLink{font-size:13px;margin-left:5px;padding:0 9px}#tourNav :is(button,a){font-size:12px;padding:0 7px}}
 @media(max-width:460px){#tourNav{width:95%;flex-wrap:wrap;justify-content:center}}
 @media(max-width:750px){#tourNav{width:min(96vw,462px);flex-wrap:wrap;justify-content:center;border-radius:22px}#tourNav :is(button,a){padding:0 10px}}
+#log6{position:absolute;right:calc(var(--r) + 66px);top:var(--t);font-size:12px;min-height:44px;text-align:left;border-radius:10px;padding:5px 14px;color:#ffdf9f;background:linear-gradient(110deg,#132740fa,#234963ed);border:1px solid #efce8c99;line-height:1.45}
+#log6 small{display:block;color:#fff;font-size:12px}
+#hud:is(.racing,.spread9) #log6{display:none}
+#content{max-height:calc(100dvh - 28px);overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;padding:10px 2px 24px}
+#content h2{color:#ffdc99;letter-spacing:.08em}
+#content .letter6{margin:12px auto;padding:14px 18px;max-width:32em;text-align:left;white-space:pre-line;color:#f6f2de;border-left:2px solid #f2ca89;background:linear-gradient(90deg,#75bdb518,transparent);line-height:1.8}
+#content .eyebrow6{letter-spacing:.25em;color:#9ae3dc;font-size:12px}
+@media(max-height:500px),(max-width:850px){#hint{display:none}#log6{padding:4px 10px;max-width:65vw}#content{width:78%}}
+.local6{color:#fff2c5;background:#11263bbd;padding:3px 9px;border-radius:14px;font-size:12px}
+#earned6{position:absolute;top:calc(var(--t) + 119px);left:50%;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#142c43ee 14% 86%,transparent);color:#ffe599;white-space:nowrap;padding:6px 30px;font-size:clamp(11px,1.6vw,15px);pointer-events:none}
+#content *{touch-action:pan-y}
+#boss6{position:absolute;top:calc(var(--t) + 61px);right:calc(var(--r) + 68px);text-align:center;background:#271925e6;border:1px solid #f9ca8f88;border-radius:7px;width:min(28vw,300px);padding:6px;font-size:clamp(10px,1.32vw,14px)}#boss6 .bar{width:100%}#bossLife6{display:block;background:#ff755e;height:100%}#hud:not(.racing):has(#boss6:not([hidden])) #quest{display:none}
+#content .trail7{color:#98f0d5;border-block:1px solid #8bd8cc40;padding:7px 0;max-width:32em}#sheet{background:radial-gradient(ellipse at 50% 18%,#315775fa,#10233bfa 78%)}#content button{min-height:44px}#content{scrollbar-color:#f2d29677 #12263c66;scrollbar-width:thin}#content button:focus-visible{outline:2px solid #9cf4e1;outline-offset:2px}
+#post6{margin-top:24px;padding-top:12px;border-top:1px solid #eeddb644}#content #side6,#content #gear7{color:#97f7eb;border-color:#8ad8c999}
 </style></head>
 <body>
 <!-- 標題與操作圖示皆由文字、向量路徑及即時場景組合 -->
 <canvas id="view"></canvas>
 <div id="labels"></div><div id="hurt"></div>
 <section id="cover"><div id="intro"><div id="sig">✧　SONG OF THE SKY ISLES</div><h1>風嶼之歌</h1><h2 id="sub">星穹彼岸</h2>
-<button id="start" aria-live="polite" class="primary" disabled>晴風原野載入中…</button><button id="help" disabled aria-label="操作說明">?</button><button id="gallery" disabled>角色圖鑑</button><button id="trial" disabled>逐風試煉 <small id="record">限時穿環</small></button><a hidden id="tourLink">風景巡覽</a></div><span id="rigStatus" role="status">角色載入中…</span><div id="version">風之旅人　 /　 V5.9</div></section>
+<button id="start" aria-live="polite" class="primary" disabled>晴風原野載入中…</button><button id="help" disabled aria-label="操作說明">?</button><button id="gallery" disabled>角色圖鑑</button><button id="trial" disabled>逐風試煉 <small id="record">限時穿環</small></button><a hidden id="tourLink">風景巡覽</a></div><span id="rigStatus" role="status">角色載入中…</span><div id="version">風之旅人　 /　 V7.0</div></section>
 <section id="studio" hidden><article><small>✦　旅人圖鑑　 /　 VRM</small><h2 id="name8"></h2><div id="info8"></div><p id="bio8"></p><div id="moves8"></div><div id="roster8"></div></article><div id="tools11"><span id="model11" role="status"></span><button id="import11">試穿 VRM</button><button id="toggle11">切換新舊</button><button id="reset11">還原</button><input hidden id="local11" type="file" accept=".vrm"></div><div id="hint8">↔ 拖曳旋轉　·　僅供預覽，試煉由燼羽出戰</div><button id="back8" aria-label="返回">✕</button><button id="zoom8">特寫</button></section>
-<section id="hud" hidden>
+<section id="hud" hidden><div id="boss6" hidden><span id="bossTitle6"></span><div class="bar"><i id="bossLife6"></i></div></div><div id="earned6" hidden role="status"></div><button id="log6"><span id="chapter6"></span><small id="lead6"></small></button>
 <canvas id="mini" width="192" height="192"></canvas><button id="mapBtn">地圖</button>
 <button id="fold9" aria-label="選單" aria-expanded="false">☰</button><div id="menus"><button id="bagBtn">背包</button><button id="charBtn">角色</button><button id="setBtn">設定</button></div>
 <div id="hero"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#b94a31" stroke="#ffd78e"/><path fill="#ffd66a" d="M21 5Q37 17 32 31Q21 43 12 31Q7 23 15 16L16 24Q24 17 21 5"/><path fill="#fff" d="M23 21Q32 35 21 35Q14 32 23 21"/></svg><span id="who">燼羽</span> <span id="hpText"></span><div class="bar"><i id="hp"></i></div></div>
@@ -2609,10 +2623,10 @@ if(rx==='晶凝')player.iframes=3}
 party[id]&&(party[id].energy=min(100,party[id].energy+14))}
 // 以基準防禦 100 做正規化，超導降低 40% 防禦，最終倍率 1.25
 let defense=m.weak>t?60:100;n=Math.round(n*(party[id]?.atk||85)/85*200/(100+defense));
-sound(1);m.hp=max(0,m.hp-n);m.flash=.13;impact(q,n,false,id);numbers[(ni-1)%numbers.length].e.style.color=tints[id];
+sound(1);m.hp=max(0,m.hp-n);m.flash=.13;burst6(m,id,!m.hp||rx||n>=68);impact(q,n,false,id);numbers[(ni-1)%numbers.length].e.style.color=tints[id];
 if(m.state!=='攻擊')m.state='追擊';
 if(m===boss&&m.hp<=m.max*.5&&!m.enraged){m.enraged=true;notify('嵐冠巨獸 Ⅱ · 紅圈後會發射環形彈幕')}
-if(!m.hp){game.kills++;inv.ore+=1+m.kind;inv.coins+=8;current().xp+=40+30*m.kind;notify(m.name+' · 經驗 +'+(40+30*m.kind)+' 星砂 +'+(1+m.kind));if(m===boss)bossDown=true;m.root.visible=false;m.tag.hidden=true}
+if(!m.hp){game.kills++;inv.ore+=1+m.kind;inv.coins+=8;current().xp+=40+30*m.kind;victory6(m);if(m===boss)bossDown=true;m.root.visible=false;m.tag.hidden=true}
 }
 // 投射物池：保留施放者元素，切換角色後仍可正確結算
 const bolts=Array.from({length:36},()=>({o:mesh(scene,gem,new T.MeshBasicMaterial(),0,0,0,.12,.12,.25),life:0,v:new V()}));
@@ -2628,7 +2642,7 @@ if(i===0&&!big){let m=nearest(7),d=m?max(0,min(3.3,distance(m.pos)-1)):2;
 if(m)hero.root.rotation.y=Math.atan2(m.pos.x-p.x,m.pos.z-p.z);p.x+=sin(hero.root.rotation.y)*d;p.z+=cos(hero.root.rotation.y)*d}
 if(i===1&&big){for(let c of party)c.hp=min(c.max,c.hp+65);player.hp=a.hp}
 if((big&&i!==1)||(!big&&i===1))zone={id:i,left:5,next:.8,x:p.x,z:p.z};
-let limit=i===2&&!big?5:99;
+if(!big)talent6(a);let limit=i===2&&!big?(a.level>=2?8:5):99;
 for(let m of enemies)if(m.hp&&distance(m.pos)<r&&limit-->0){hit(m,big?146:[93,48,78,74][i],i);wave(m.pos,i,1.5);if(i===3)m.slow=game.time+4}
 }
 $('skill').onclick=()=>cast(false);$('burst').onclick=()=>cast(true);
@@ -2756,14 +2770,15 @@ dialog('逐風試煉',raceGuide(),'開始計時')
 };
 
 function objective(){
-if(race.on)return ['目標風環 '+min(race.idx+1,8)+'/8',...course[min(race.idx,7)]];if(bossDown)return ['風已歸來 · 自由探索',-57,42];let f=fragments.find(i=>!i.got);
+if(race.on)return ['目標風環 '+min(race.idx+1,8)+'/8',...course[min(race.idx,7)]];if(bossDown)return journey.home?['風已歸來 · 自由探索',-57,42]:['回晨鈴村收信',-54,39];let f=fragments.find(i=>!i.got);
 if(!goal)return ['前往晨鈴村',-57,42];
-if(f)return ['尋找星脈碎片 '+fragments.filter(i=>i.got).length+'/3',f.x,f.z];
+if(f)return [destination6()+' · 碎片 '+fragments.filter(i=>i.got).length+'/3',f.x,f.z];
 return ['挑戰嵐冠巨獸',8,-173]}
 function gather(dt){
+encounter6()
 noticeTime-=dt;
 if(!goal&&hypot(p.x+57,p.z-42)<19){goal=1;notify('晨鈴村 · 風停之日，找回三枚星脈碎片')}
-for(let i of items){let d=hypot(p.x-i.x,p.z-i.z),anchor=i.type==='錨點';i.o.visible=d<55&&(!i.got||anchor);
+for(let i of items){let d=hypot(p.x-i.x,p.z-i.z),anchor=i.type==='錨點';i.o.visible=(i!==cache6||journey.bell)&&d<55&&(!i.got||anchor);
 if(!i.o.visible)continue;
 if(i.jewel){i.jewel.rotation.y+=dt*2;i.jewel.position.y=(anchor?1.85:i.type==='花草'?.69:1.3)+.1*sin(game.time*2+i.idx)}
 if(i.got||d>(anchor?6:2.45)||abs(p.y-i.o.position.y)>3)continue;
@@ -2771,7 +2786,7 @@ if(i.type==='碎片'&&enemies.some(m=>m.kind===2&&m.hp&&hypot(m.home.x-i.x,m.hom
 i.got=true;sound(3);wave(i.o.position,anchor?1:5,3);let text=i.type;
 if(anchor){i.jewel.material.color.set(0x65ffff);text='解鎖 '+places[anchors.indexOf(i)][0]+' 錨點'}
 if(i.type==='光點'){travel.max+=2;travel.st+=2;text='星脈光點 · 體力上限 +2'}
-if(i.type==='寶箱'){inv.ore+=2+i.tier;inv.coins+=30*(i.tier+1);text=['普通','精緻','珍貴'][i.tier]+'寶箱 · 星砂 +'+(2+i.tier);floatText(p,'★'.repeat(3+i.tier),['#62dfff','#da92ff','#ffcf53'][i.tier])}
+if(i.type==='寶箱'){inv.ore+=2+i.tier;inv.coins+=30*(i.tier+1);text=['普通','精緻','珍貴'][i.tier]+'寶箱 · 風幣 +'+30*(i.tier+1)+'　星砂 +'+(2+i.tier);floatText(p,'★'.repeat(3+i.tier),['#62dfff','#da92ff','#ffcf53'][i.tier])}
 if(i.type==='花草')inv.herb++;
 if(i.type==='風'||i.type==='岩'){let id=i.type==='風'?4:5;for(let m of enemies)if(m.hp&&distance(m.pos)<15)hit(m,50,id);wave(p,id,12);if(id===5)player.iframes=5}
 notify(text)}
@@ -2783,13 +2798,13 @@ g.clearRect(0,0,s,s);
 function dot(x,z,r,col){g.fillStyle=col;g.beginPath();g.arc(cx+x*k,cy+z*k,r,0,TAU);g.fill()}
 g.fillStyle='#497963';g.fillRect(0,0,s,s);dot(-131,-14,63*k,'#305948');dot(86,23,37*k,'#389ec1');dot(-94,-95,38*k,'#9a9376');dot(8,-169,60*k,'#737b74');dot(-57,42,24*k,'#c9af79');
 if(!race.on)for(let m of enemies)if(m.hp)dot(m.pos.x,m.pos.z,m===boss?9:4,'#ff6756');
-if(!race.on)for(let i of items)if(!i.got&&i.type==='寶箱'){g.fillStyle='#ffda78';g.fillRect(cx+i.x*k-4,cy+i.z*k-4,9,8)}
+if(!race.on)for(let i of items)if(!i.got&&i.type==='寶箱'&&(i!==cache6||journey.bell)){g.fillStyle='#ffda78';g.fillRect(cx+i.x*k-4,cy+i.z*k-4,9,8)}
 if(!race.on)for(let [i,a] of anchors.entries()){let x=cx+a.x*k,y=cy+a.z*k;g.save();g.translate(x,y);g.rotate(pi/4);g.fillStyle=a.got?'#70ffff':'#9cabb1';g.fillRect(-8,-8,16,16);g.strokeStyle='white';g.strokeRect(-8,-8,16,16);g.restore();if(full){g.font='bold 21px sans-serif';g.fillStyle='white';g.fillText(places[i][0],x+13,y-12)}}
 let [,x,z]=objective(),dx=x-p.x,dz=z-p.z,scale=full?k:min(k,82/(hypot(dx,dz)||1));
 g.strokeStyle='#ffe97b';g.lineWidth=4;g.beginPath();g.arc(cx+p.x*k+dx*scale,cy+p.z*k+dz*scale,10,0,TAU);g.stroke();
 g.save();g.translate(cx+p.x*k,cy+p.z*k);g.rotate(-input.yaw);g.fillStyle='white';g.beginPath();g.moveTo(0,-15);g.lineTo(10,11);g.lineTo(0,6);g.lineTo(-10,11);g.fill();g.restore()
 }
-function atlas(){if(race.on)return;$("legend").textContent="點擊青色菱形傳送　灰色尚未解鎖　金色寶箱　紅色敵人";if(game.mode!=='play')return;clear();game.mode='map';$('atlas').hidden=false;drawMap(true)}
+function atlas(){if(race.on)return;$("legend").textContent="點擊青色菱形傳送　靠近灰色錨點解鎖　金色寶箱　紅色敵人　·　黃圈 "+(bossDown?"晨鈴村":destination6());if(game.mode!=='play')return;clear();game.mode='map';$('atlas').hidden=false;drawMap(true)}
 $('mini').onclick=$('mapBtn').onclick=atlas;$('mapX').onclick=()=>{$('atlas').hidden=true;resume()};
 $('mapCanvas').onclick=e=>{let r=e.target.getBoundingClientRect(),x=((e.clientX-r.left)/r.width-.5)*520,z=((e.clientY-r.top)/r.height-.5)*520;
 for(let a of anchors)if(hypot(x-a.x,z-a.z)<17){if(!a.got){$('legend').textContent='尚未解鎖，先走近這座錨點';return}
@@ -2811,7 +2826,7 @@ if(phase){for(let i=0;i<12;i++){let b=bolts.find(b=>b.life<=0);if(b){b.life=1.4;
 m.cd=phase?.68:1.14;m.state='追擊'}
 }else if(d>(giant?32:21)||q.distanceTo(m.home)>(giant?30:19)||m.state==='回位'){
 if(q.distanceTo(m.home)<.35)m.state='巡邏';else m.state='回位'
-}else if(m.state==='巡邏'&&d<(giant?22:bow?15:8.6)){m.state='發現';m.delay=.42}
+}else if(m.state==='巡邏'&&!(game.elapsed<12&&hypot(p.x,p.z)<3)&&d<(giant?22:bow?15:8.6)){m.state='發現';m.delay=.42}
 else if(m.state==='發現'){m.delay-=dt;if(m.delay<=0)m.state='追擊'}
 else if(m.state==='追擊'&&d<(giant?4.8:bow?12:1.42)&&m.cd<=0){m.state='攻擊';m.delay=giant?.95:.63}
 let speed=0;
@@ -2883,7 +2898,7 @@ function bladeLight(){
 }
 const swingLight=bladeLight()
 // Audio：以不同振盪器、音高滑動和音量包絡合成，僅在互動後啟用
-const settings={weather:'自動',volume:.36,quality:'自動'};
+const settings={music:true,weather:'自動',volume:.36,quality:'自動'};
 let ac=null;
 function unlock(){try{if(!ac&&window.AudioContext)ac=new AudioContext();ac?.resume()?.catch(()=>{})}catch{}}
 function sound(k){if(!ac||!settings.volume||ac.state!=='running')return;
@@ -2897,12 +2912,12 @@ return null}
 function saveGame(){
 if(race.on||game.mode==='art'||game.mode==='title'||game.mode==='briefing'||!party.some(c=>c.hp>0))return;
 current().hp=player.hp;
-let data={v:1,party:party.map(({hp,xp,level,energy,timer})=>({hp,xp,level,energy,timer})),id:active,pos:(player.air||travel.mode==='游泳'?travel.safe:p).toArray(),inv:{...inv},goal,daytime,bossDown,dead:enemies.flatMap((m,j)=>m.hp?[]:[j]),items:items.filter(i=>i.got).map(i=>i.idx),settings:{...settings}};
+let data={v:1,journey:{...journey},party:party.map(({hp,xp,level,energy,timer})=>({hp,xp,level,energy,timer})),id:active,pos:(player.air||travel.mode==='游泳'?travel.safe:p).toArray(),inv:{...inv},goal,daytime,bossDown,dead:enemies.flatMap((m,j)=>m.hp?[]:[j]),items:items.filter(i=>i.got).map(i=>i.idx),settings:{...settings}};
 try{let old=localStorage.getItem(key);if(old)localStorage.setItem(key+'_backup',old);localStorage.setItem(key,JSON.stringify(data));loadData=data;saveInfo='已儲存於此瀏覽器'}catch{saveInfo='瀏覽器無法寫入存檔，進度僅保留於本次遊玩'}
 savedAt=game.time}
-function stats(c){c.max=100+12*(c.level-1);c.atk=85+10*(c.level-1);c.def=40+5*(c.level-1)}
+function stats(c){c.max=100+12*(c.level-1);const rank=journey.gear[c.id];c.atk=85+10*(c.level-1)+[0,6,20][rank];c.def=40+5*(c.level-1)+(rank===1?15:0)}
 function loadGame(a){
-if(!a)return;
+if(!a)return;read6(a.journey);
 Object.assign(inv,a.inv);goal=a.goal;bossDown=celebrated=a.bossDown;daytime=a.daytime;
 for(let c of party){let h=a.party[c.id];Object.assign(c,{level:h.level,xp:h.xp,energy:h.energy||0,timer:h.timer||0,hp:h.hp});stats(c)}
 player.hp=current().hp;select(a.id,true);
@@ -2916,13 +2931,14 @@ game.kills=a.dead.length;player.iframes=3;notify('旅途繼續 · '+current().na
 // UI：背包、角色詳情與設定。面板開啟時暫停世界
 let focusId=0;
 function sheet(type){
-if(!['play','bag','character','settings'].includes(game.mode))return;
-clear();game.mode=type;$('sheet').hidden=false;const el=$('content');el.replaceChildren();
+if(!['play','bag','character','settings','journal'].includes(game.mode))return;
+clear();game.mode=type;$('sheet').hidden=false;const el=$('content');el.replaceChildren();el.scrollTop=0;
 function line(s,tag='p'){let e=document.createElement(tag);e.textContent=s;el.appendChild(e);return e}
 function btn(s,fn,pick=false){let b=line(s,'button');b.onclick=fn;if(pick)b.className='pick';return b}
-if(type==='bag'){
+if(type==='journal'){journal6(line,btn)}else if(type==='bag'){
 line('旅人背包','h2');line('星砂 × '+inv.ore+'　鈴蘭草 × '+inv.herb+'　風幣 × '+inv.coins);
-line('星脈碎片 '+fragments.filter(i=>i.got).length+'/3　光點 '+(travel.max-100)/2+'/30　寶箱 '+items.filter(i=>i.type==='寶箱'&&i.got).length+'/35');
+if(journey.home)line('紀念物　✧　阿嵐的回信 · 可在旅誌重讀')
+line('星脈碎片 '+fragments.filter(i=>i.got).length+'/3　光點 '+(travel.max-100)/2+'/30　寶箱 '+items.filter(i=>i.type==='寶箱'&&i.got).length+'/36');
 line('隊伍體力上限 '+travel.max+'　·　'+current().name+' 生命 '+player.hp+'/'+current().max);
 btn('使用鈴蘭草 · 恢復 35',()=>{inv.herb--;current().hp=player.hp=min(current().max,player.hp+35);sound(3);saveGame();sheet(type)}).disabled=!inv.herb||player.hp===current().max;
 btn('風幣 20 換星砂',()=>{inv.coins-=20;inv.ore++;saveGame();sheet(type)}).disabled=inv.coins<20;
@@ -2932,15 +2948,19 @@ line(c.name+'　Lv.'+c.level+'　'+elements[c.id]+' · '+c.weapon,'h2');
 for(let a of party)btn(a.name,()=>{focusId=a.id;sheet(type)},a===c);
 line(c.bio+'　生命 '+c.hp+'/'+c.max+'　攻擊 '+c.atk+'　防禦 '+c.def);
 line('E '+c.e+'（'+c.cd+' 秒）　Q '+c.q+'　充能 '+c.energy+'%');
+line((c.level>=2?'✦ 已習得　':'Lv.2 解鎖　')+talents6[c.id]).style.color='#ffde92'
 line('經驗 '+c.xp+'/'+need+'　星砂 '+inv.ore+'/'+cost);
-btn(c.level===30?'已滿級':'提升等級',()=>{inv.ore-=cost;c.xp-=need;c.level++;stats(c);c.hp=c.max;if(c===current())player.hp=c.hp;sound(3);saveGame();sheet(type)}).disabled=c.level>=30||c.xp<need||inv.ore<cost
+const level6=btn(c.level===30?'已滿級':'提升等級',()=>{inv.ore-=cost;c.xp-=need;c.level++;stats(c);c.hp=c.max;if(c===current())player.hp=c.hp;sound(3);saveGame();sheet(type)});level6.id='level6';level6.disabled=c.level>=30||c.xp<need||inv.ore<cost
+if(innerHeight<500)btn('裝備 ↓',()=>$('equip60').scrollIntoView({block:'center'})).id='gear7'
+forge6(line,btn,c)
 }else{
 line('旅途設定','h2');line($('fps').textContent+'　·　'+['低','中','高'][quality]+'畫質　·　'+saveInfo);
 for(let [j,s] of ['自動','低','中','高'].entries())btn(s,()=>{settings.quality=s;setQuality(j?j-1:detect());saveGame();sheet(type)},s===settings.quality);
 for(let w of ['自動','晴朗','細雨'])btn('天候 · '+w,()=>{settings.weather=w;saveGame();sheet(type)},settings.weather===w)
 btn('實機畫質測試 ↗',()=>{saveGame();window.open(location.pathname+'?bench=1','_blank','noopener')});
 line('音效與存檔');
-btn(settings.volume?'音效開啟':'音效關閉',()=>{settings.volume=settings.volume?0:.36;unlock();sound(3);saveGame();sheet(type)});
+btn(settings.music?"配樂開啟":"配樂關閉",()=>{settings.music=!settings.music;score6();saveGame();sheet(type)}).id="music6"
+btn(settings.volume?'總音量開啟':'總音量關閉',()=>{settings.volume=settings.volume?0:.36;unlock();sound(3);saveGame();sheet(type)});
 btn('立即存檔',()=>{saveGame();sheet(type)});
 btn('切換全螢幕',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{line('此瀏覽器未開放全螢幕')}})
 }}
@@ -2948,6 +2968,48 @@ $('bagBtn').onclick=()=>sheet('bag');$('charBtn').onclick=()=>{focusId=active;sh
 $('sheetX').onclick=()=>{$('sheet').hidden=true;resume()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame()});addEventListener('pagehide',saveGame);
 
+// 原創三拍旋律與濾波風聲。使用音訊時鐘排程，不依賴每一幀準時到達。
+let mix6=null
+const tune6=[62,69,74,76,74,69,67,62,64,69,0,67,66,69,74,81,78,74,71,69,67,64,0,62]
+function pluck6(out,midi,t,len,power,wave='sine'){
+ const o=ac.createOscillator(),g=ac.createGain()
+ o.type=wave;o.frequency.value=440*2**((midi-69)/12)
+ g.gain.setValueAtTime(.00001,t)
+ g.gain.exponentialRampToValueAtTime(power,t+.034)
+ g.gain.exponentialRampToValueAtTime(.00001,t+len)
+ o.connect(g);g.connect(out);o.start(t);o.stop(t+len+.02)
+}
+function mixer6(){
+ const music=ac.createGain(),windBus=ac.createGain()
+ for(const node of [music,windBus]){node.gain.value=0;node.connect(ac.destination)}
+ const noise=ac.createBufferSource(),filter=ac.createBiquadFilter()
+ const data=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate)
+ const samples=data.getChannelData(0)
+ for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
+ noise.buffer=data;noise.loop=true;filter.type='lowpass'
+ noise.connect(filter);filter.connect(windBus);noise.start()
+ return {music,windBus,filter,next:ac.currentTime,index:0}
+}
+function score6(){
+ if(!ac||ac.state!=='running')return
+ if(!mix6)mix6=mixer6()
+ const m=mix6,t=ac.currentTime,on=!document.hidden&&game.mode==='play'&&!race.on
+ const gain=on?settings.volume:0
+ const surf=lake(p.x,p.z)<41?1:0
+ m.windBus.gain.setTargetAtTime(gain*(.025+.04*surf+.06*wet5.value),t,.12)
+ m.filter.frequency.setTargetAtTime(480+170*sin(game.time*.7)+surf*480+wet5.value*2500,t,.18)
+ m.music.gain.setTargetAtTime(settings.music?gain:0,t,.06)
+ if(!gain||!settings.music)return
+ const danger=boss.hp&&distance(boss.pos)<26
+ if(m.next<t)m.next=t+.02
+ while(m.next<t+.48){
+  const i=m.index,n=tune6[i]
+  if(n)pluck6(m.music,n-(danger?12:0),m.next,1.35,.14,danger?'triangle':'sine')
+  if(i%3===0)pluck6(m.music,[38,43,40,45,38,47,43,45][i/3],m.next,2.1,.11,'triangle')
+  m.index=(i+1)%tune6.length;m.next+=danger?.225:.405
+ }
+}
+document.addEventListener('visibilitychange',score6)
 // Input：手指各自鎖定搖桿、轉向或按鈕
 const keys=new Set(),pointers=new Map(),input={x:0,z:0,yaw:0,pitch:.267,dist:6.45,buffer:0};
 function down(k){if(keys.has(k))return true;for(let o of pointers.values())if(o.k===k)return true;return false}
@@ -2956,6 +3018,7 @@ function press(k){if(race.on&&k==='attack')return;if(k==='attack')input.buffer=.
 if(k==='dash'&&player.evade<=0&&travel.st>=10){travel.st-=10;travel.rest=1;player.iframes=.25;player.evade=.75}}
 const codes={Space:'jump',ShiftLeft:'dash',ShiftRight:'dash'};
 onkeydown=e=>{if(e.repeat)return;
+if(e.code==='KeyJ'&&!race.on){if(game.mode==='journal')$('sheetX').click();else if(game.mode==='play')sheet('journal');return}
 if(e.code==='Escape'&&!$('modal').hidden){
  if(game.mode==='briefing')return $('retry').click()
  if(game.mode==='title')return $('ok').click()
@@ -2981,8 +3044,8 @@ if(e.pointerType==='mouse'&&!o?.el&&!e.target.closest("button")){rotate(e.moveme
 if(!o)return;let x=e.clientX-o.x,y=e.clientY-o.y;if(o.k==='stick'){let len=max(42,hypot(x,y));input.x=x/len;input.z=y/len;$('knob').style.transform='translate('+input.x*37+'px,'+input.z*37+'px)'}
 if(o.k==='look'){rotate(x,y);o.x=e.clientX;o.y=e.clientY}};
 onpointerup=onpointercancel=e=>{let o=pointers.get(e.pointerId);if(o?.k==='stick'){input.x=input.z=0;$('joy').hidden=true}o?.el?.classList.remove('held');pointers.delete(e.pointerId)};
-onwheel=e=>{input.dist=clamp(input.dist+e.deltaY*.004,3,9)};
-oncontextmenu=e=>e.preventDefault();for(let k of ['gesturestart','gesturechange','touchmove'])addEventListener(k,e=>e.preventDefault(),{passive:false});
+onwheel=e=>{if(game.mode!=='play')return;input.dist=clamp(input.dist+e.deltaY*.004,3,9)};
+oncontextmenu=e=>e.preventDefault();for(let k of ['gesturestart','gesturechange','touchmove'])addEventListener(k,e=>{if(!e.target.closest('#content'))e.preventDefault()},{passive:false});
 // Player：鏡頭相對移動與碰撞
 function move(dt){
 let a=player;a.iframes-=dt;a.evade-=dt;
@@ -3042,7 +3105,7 @@ camera.position.copy(look).addScaledVector(camDir,dist);camera.position.x+=game.
 camera.updateMatrixWorld();sky.position.copy(camera.position)
 }
 // UI：統一管理開始、暫停、重試和勝敗
-const instructions='左半邊滑動移動，右半邊拖曳轉向<br>按住普攻連擊，看到紅圈時衝刺閃避<br>電腦使用 WASD、滑鼠、左鍵、空白鍵和 Shift<br>1–4 切換隊員，E 技能，Q 爆發，交替元素觸發反應<br>空中再跳可滑翔，M 開地圖，靠近物品自動拾取<br>F 對準任務，B 背包、C 升級、O 設定。蒐集三枚碎片挑戰嵐冠巨獸';
+const instructions='左半邊滑動移動，右半邊拖曳轉向<br>按住普攻連擊，看到紅圈時衝刺閃避<br>電腦使用 WASD、滑鼠、左鍵、空白鍵和 Shift<br>1–4 切換隊員，E 技能，Q 爆發，交替元素觸發反應<br>空中再跳可滑翔，M 開地圖，靠近物品自動拾取<br>F 對準任務，B 背包、C 升級、O 設定。J 旅誌。蒐集三枚碎片挑戰嵐冠巨獸';
 function dialog(title,text,button,retry=true){
 clear();$('cover').inert=$('hud').inert=true;$('modal').hidden=false;$('mt').textContent=title;$('message').innerHTML=text;$('ok').textContent=button;$('retry').hidden=!retry;
 $('ok').focus({preventScroll:true})
@@ -3057,7 +3120,7 @@ return race.limit+' 秒內依序穿過 '+course.length+' 道風環，金色是�
 }
 function pause(){if(race.on){game.mode='pause';dialog('逐風試煉',raceGuide()+'<br>冒險存檔會保留。','繼續');return}saveGame();game.mode='pause';dialog('旅途暫停',instructions,'繼續')}
 function resume(){game.mode='play';closeDialog();$('cover').hidden=true;$('hud').hidden=false}
-function reset(){
+function reset(){journey=fresh6();
 Object.assign(inv,{ore:0,herb:0,coins:0});for(let c of party){c.level=1;c.xp=0;stats(c)}travel.max=100;daytime=145;
 for(let a of anchors)a.jewel.material.color.set(0xe3dcaf);
 
@@ -3079,7 +3142,7 @@ $('ok').onclick=()=>{if(game.mode==='briefing'||game.mode==='results'){startRace
 function background(){clear();if(game.mode==='play')pause()}
 onblur=background;document.addEventListener('visibilitychange',()=>{if(document.hidden)background()});
 let lastHud=-1;
-function UI(){if(game.time-lastHud<.066&&!race.on&&game.mode!=='art')return;lastHud=game.time;if(!race.on)spellsUI();
+function UI(){if(game.time-lastHud<.066&&!race.on&&game.mode!=='art')return;lastHud=game.time;if(!race.on){spellsUI();storyHUD()}
 $('stamina').hidden=travel.st>=travel.max;$('stamina').querySelector('span').textContent=travel.mode+' '+Math.ceil(travel.st);$('stamina').querySelector('i').style.width=travel.st/travel.max*100+'%';
 $('hpText').textContent=player.hp+' / '+current().max;$('hp').style.width=100*player.hp/current().max+'%';let [task,x,z]=objective();$('dirIcon').style.transform='rotate('+(-pi/2+input.yaw-heading(x,z))+'rad)';
 if(race.on)$('pace').textContent=(race.boost>0?'乘風！ ':'剩餘 ')+max(0,race.limit-race.elapsed).toFixed(2)+' 秒';
@@ -3089,6 +3152,299 @@ $('hint').hidden=game.hint<=0;$('hint').textContent=touch?'點任務轉向　長
 for(let m of enemies){if(!race.on&&m.hp&&distance(m.pos)<(m===boss?31:19))pin(m.tag,m.pos.x,m.pos.y+(m===boss?4.9:m.kind===2?2.33:1.63),m.pos.z);else m.tag.hidden=true}
 }
 
+// 第一章。故事提示不阻擋移動，日誌暫停時間。
+$('log6').onclick=()=>sheet('journal')
+function count6(){return fragments.filter(i=>i.got).length}
+function storyHUD(){
+ return7()
+ villagers6()
+ summit6()
+ $('chapter6').textContent='✦ 旅誌 J　·　星脈碎片 '+count6()+'/3'
+ $('lead6').textContent=journey.event?'奇遇 · '+events6[journey.event-1][0]:nearby6()===locals6[0]&&!goal?'村鐘停了　·　讀信與交談':nearby6()?'交談 · '+nearby6().name:bossDown?'風已歸來　·　重訪晨鈴村':!goal?'村鐘停了，去晨鈴村找守鐘人':count6()<3?'尋回鐘聲　·　擊破晶甲守衛的盾':'登上嵐冠山巔，解放季風'
+}
+function journal6(line,btn){
+ home7(line,btn)
+ chimes6(line,btn)
+ if(journey.event)eventPage6(line,btn)
+ line('風嶼手記　／　第一章','p').className='eyebrow6'
+ line(bossDown?'風再起時':goal?'散落的鐘聲':'無風的清晨','h2')
+ line(journey.home?'燼羽，今晚我再也不用一個人守著鐘繩了。阿爹教我把這三聲鐘打成一首歌，取名叫《風嶼之歌》。　—— 阿嵐':bossDown?'晨鐘再度響起。這一次，連最遠的浮島也聽見了。':!goal?'燼羽，在海上等我的船今晚就要回來了。\n可是風停了，村裡的引航鐘也啞了。\n請來晨鈴村。我在鐘下等你。　—— 守鐘人 阿嵐':'巨獸吞下季風，把鐘心震成三枚星脈碎片。\n用不同元素擊破守衛的盾，收齊碎片，前往嵐冠山巔。','p').className='letter6'
+ line('星脈碎片 '+count6()+'/3　·　'+(bossDown?(journey.home?'第一章完成':'回村收信'):'下一站　'+destination6())).className='trail7'
+ const who=nearby6();if(who)btn('與'+who.name+'交談',()=>talk6(line,btn,who),true).id='talk6'
+ btn('循風指路　F',()=>{$('sheetX').click();faceGoal()},true)
+ btn('支線 ↓',()=>$('post6').scrollIntoView({block:'start'})).id='side6'
+ errands6(line,btn)
+}
+// 走近可在旅誌中對話。信使與守鐘人各有兩段可追問的台詞。
+const locals6=[[-2,-1.7,'信使・啾啾'],[-54,39,'守鐘人・阿嵐']].map(([x,z,name],i)=>{
+ const root=group(lootGroup,x,ground(x,z),z),head=group(root,0,i?1.43:1.2,0)
+ const label=node('span','local6')
+ label.hidden=true
+ label.textContent=name
+ if(i){
+  mesh(root,tube,0x317e81,0,.67,0,.34,1.18,.31)
+  mesh(root,tube,0xe0aa4a,0,.81,0,.33,.09,.31)
+  mesh(head,ball,0xffdabc,0,0,0,.32,.35,.31)
+  mesh(head,ball,0x412e41,0,.09,-.08,.38,.38,.35)
+  mesh(head,ball,0x412e41,0,.41,-.09,.17,.18,.18)
+  for(let s of [-1,1])mesh(root,tube,0x53ac99,.32*s,.92,0,.105,.57,.115).rotation.z=s*.25
+ }else{
+  mesh(head,ball,0xffd482,0,0,0,.33,.32,.32)
+  mesh(head,tip,0xed6531,0,-.025,.34,.078,.17,.079).rotation.x=pi/2
+  mesh(head,box,0xfff8df,0,-.23,.25,.33,.21,.05)
+  mesh(head,gem,0xbe4a32,0,-.23,.28,.054,.055,.02)
+ }
+ const wings=[]
+ for(let s of [-1,1]){
+  mesh(head,ball,0x262237,.13*s,.04,.29,.032,.055,.032)
+  if(!i)wings.push(mesh(head,ball,0xf9f4d3,.39*s,0,0,.23,.059,.14))
+ }
+ return {root,head,wings,label,name}
+})
+function nearby6(){return locals6.find(a=>distance(a.root.position)<6)}
+function villagers6(){
+ for(const a of locals6){
+  const q=a.root.position,d=distance(q)
+  a.label.hidden=true
+  if(!(a.root.visible=d<36))continue
+  a.root.rotation.y=Math.atan2(p.x-q.x,p.z-q.z)
+  if(a.wings.length){
+   a.head.position.y=1.25+.12*sin(game.time*3)
+   a.wings.forEach((o,i)=>o.rotation.z=(1-2*i)*sin(16*game.time)*.62)
+  }else a.head.rotation.z=.075*sin(game.time*2)
+  if(d<14)pin(a.label,q.x,q.y+2.1,q.z)
+ }
+}
+function talk6(line,btn,who,more=false){
+ const bird=who===locals6[0]
+ const answers=['我來帶路。','船上的人一定很冷，我帶了熱茶。','路上的守衛就交給我。','我會聽著風，等鐘響。']
+ const words=bird?['信是我從海上叼回來的！沒了風，連我的翅膀都快拍斷啦。','認得青色的菱形嗎？靠近灰色錨點就能點亮它。以後打開地圖，點一下就能飛回這裡。']:
+ [bossDown?'聽！船回來了。阿爹在甲板上敲了三下，和我小時候一樣。':'我每天都來拉鐘繩。海上那盞燈是我阿爹的船，他還在等回港的鐘聲。','第一聲在翠眠森林，第二聲在鏡露湖，最後一聲在星隕遺跡。遇到同色護盾，記得換人出手。']
+ function draw(next){
+  $('content').replaceChildren();$('content').scrollTop=0
+  line(who.name,'h2')
+  line(words[+next]+'\n\n'+current().name+'　「'+answers[active]+'」','p').className='letter6'
+  if(!next)btn(bird?'怎麼回來？':'碎片在哪裡？',()=>draw(true),true).id='more6'
+  btn('回到旅誌',()=>sheet('journal'))
+ }
+ draw(more)
+}
+// 村內鐘架與章節尾聲。鐘擺、鐘聲和信件共用主線進度。
+const tower7=group(lootGroup,-56,1,38),bell7=group(tower7,0,3.4,0)
+for(const sign of [-1,1]){
+ mesh(tower7,box,0x703f32,sign*1.2,1.8,0,.24,3.6,.28)
+ mesh(tower7,box,0x40405b,sign*1.2,.28,0,.48,.56,.5)
+ mesh(tower7,box,0xfac15d,sign*1.2,2.86,0,.29,.16,.34)
+}
+mesh(tower7,box,0x8d422c,0,3.64,0,3.5,.36,.48)
+mesh(tower7,tip,0x285263,0,4.22,0,2.24,1.05,1.27)
+mesh(bell7,tube,gold,0,-.83,0,.66,1.12,.66)
+mesh(bell7,ball,gold,0,-.34,0,.55,.35,.55)
+mesh(bell7,tube,0xb37332,0,-1.36,0,.73,.16,.73)
+mesh(bell7,ball,0x695037,0,-1.57,0,.17,.24,.17)
+const jewels7=[-1,0,1].map(i=>mesh(bell7,gem,new T.MeshBasicMaterial(),.31*i,-.92,i?.54:.62,.095,.155,.083))
+function return7(){
+ tower7.visible=distance(tower7.position)<60
+ bell7.rotation.z=bossDown?.22*sin(3*game.time):0
+ if(tower7.visible)jewels7.forEach((o,i)=>o.material.color.set(fragments[i].got?0x76f5ef:0x55373b))
+}
+function home7(line,btn){
+ if(!bossDown||journey.home||nearby6()!==locals6[1])return
+ btn('接過阿嵐的回信',()=>{
+  if(journey.home)return
+  journey.home=true;saveGame();sheet('journal');ring7()
+ },true).id='home7'
+}
+function ring7(){
+ if(ac&&settings.volume)for(let i=0;i<3;i++)pluck6(ac.destination,[62,69,74][i],ac.currentTime+.48*i,2.5,.33*settings.volume)
+}
+// 不改動原有物品索引。舊存檔缺少的欄位以新章預設值補齊。
+function fresh6(){return {bell:false,event:0,sites:0,post:0,gear:[0,0,0,0],forged:[0,0,0,0]}}
+let journey=fresh6()
+function read6(data){
+ journey=fresh6()
+ // 持久化已觸發的區域，避免重讀存檔反覆領取。
+ journey.arrival=data?.arrival===true
+ journey.home=data?.home===true
+ journey.bell=data?.bell===true
+ if([1,2,3].includes(data?.event))journey.event=data.event
+ if(Number.isInteger(data?.sites))journey.sites=data.sites&7
+ if([1,2].includes(data?.post))journey.post=data.post
+ for(const c of party){
+  const i=c.id,rank=data?.forged?.[i],pick=data?.gear?.[i]
+  if([1,2].includes(rank)){journey.forged[i]=rank;if(pick===1||pick===rank)journey.gear[i]=pick}
+ }
+}
+function destination6(){
+ return !goal?'晨鈴村':['翠眠森林','鏡露湖','星隕遺跡'][fragments.findIndex(i=>!i.got)]||'嵐冠山巔'
+}
+function errands6(line,btn){
+ const lit=anchors.filter(i=>i.got).length
+ line('支線　／　啾啾的夜航郵路','h2').id='post6'
+ line(['點亮任意兩座錨點，讓迷途的郵鳥在夜裡也能找到路。','已點亮 '+min(2,lit)+'/2　·　'+(lit>=2?'郵路開通，請領取酬謝。':(anchors[0].got?'晴風草原已計入。':'')+'靠近灰色錨點即可點亮。'),'郵鳥已平安抵達，風幣和星砂已收入背包。'][journey.post])
+ if(!journey.post)btn('接下委託',()=>{journey.post=1;saveGame();sheet('journal');$('side6').click()},true).id='accept6'
+ else if(journey.post===1){
+  const claim=btn('領取星砂 ×2、風幣 ×20',()=>{
+   if(journey.post!==1||lit<2)return
+   journey.post=2;inv.ore+=2;inv.coins+=20;sound(3);saveGame();sheet('journal');$('side6').click()
+  },lit>=2)
+  claim.disabled=lit<2;claim.id='claim6'
+ }
+}
+// 不改判定時間。命中光圈與飄字分離，獎勵不覆蓋導航。
+const contact6=Array.from({length:6},()=>{
+ const o=mesh(scene,new T.RingGeometry(.82,1,18),new T.MeshBasicMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}),0,0,0)
+ o.visible=false
+ return {o,life:0}
+})
+let reward6=0
+function burst6(m,id,heavy){
+ const v=contact6.find(v=>v.life<=0)||contact6[0]
+ v.life=.24;v.size=heavy?1.25:.54
+ v.o.position.copy(m.pos);v.o.position.y+=m===boss?2:.84
+ v.o.material.color.set(tints[id]||'#fff')
+}
+function earned6(text){
+ $('earned6').textContent=text
+ reward6=game.time+4
+}
+function show6(dt){
+ for(const v of contact6){
+  v.life-=dt
+  if(!(v.o.visible=v.life>0))continue
+  v.o.quaternion.copy(camera.quaternion)
+  v.o.scale.setScalar(v.size*(1.25-v.life*4))
+  v.o.material.opacity=v.life*4
+ }
+ $('earned6').hidden=game.time>=reward6||race.on
+}
+function victory6(m){
+ const c=current(),cost=c.level+1,need=60*c.level
+ const ready=c.xp>=need&&inv.ore>=cost
+ const stats=c.level>=30?'等級已滿':ready?'可升級 · 角色 C':'經驗 '+c.xp+'/'+need+'　星砂 '+inv.ore+'/'+cost
+ earned6('擊敗'+m.name+'　✦　'+c.name+'　'+stats)
+ wave(m.pos,c.id,2.1)
+}
+const talents6=['餘燼 · 突進後回復 15 能量','潮生 · 施法時全隊存活者回復 12 生命','雷躍 · 連鎖上限由 5 提至 8','霜甲 · 施法後 1.2 秒無敵']
+function talent6(c){
+ if(c.level<2)return
+ if(c.id===0)c.energy=min(100,c.energy+15)
+ if(c.id===1){
+  for(const ally of party)if(ally.hp)ally.hp=min(ally.max,ally.hp+12)
+  player.hp=c.hp
+ }
+ if(c.id===3)player.iframes=max(player.iframes,1.2)
+ floatText(p,talents6[c.id].split(' ')[0],tints[c.id])
+}
+// 每人的武器各有 3 種品階，可在角色頁切換攻守取向。
+function forge6(line,btn,c){
+ const i=c.id,top=journey.forged[i],pick=journey.gear[i]
+ const names=['普通 · 旅人','精良 · 守潮','珍稀 · 鳴星']
+ const colors=['#e1edfe','#72ebce','#e1b3ff']
+ line(names[pick]+c.weapon+'　／　裝備中　·　風幣 '+inv.coins).style.color=colors[pick]
+ for(let j=0;j<=top;j++){
+  const info=['初始','攻 +6 防 +15','攻 +20'][j]
+  btn(names[j]+'　'+info,()=>{
+   journey.gear[i]=j;stats(c);saveGame();sheet('character')
+  },pick===j).id='equip6'+j
+ }
+ if(top===2)return
+ const cost=top?60:20
+ const b=btn('鍛造'+names[top+1]+'　風幣 '+inv.coins+'/'+cost,()=>{
+  if(inv.coins<cost||journey.forged[i]!==top)return
+  inv.coins-=cost;journey.forged[i]=journey.gear[i]=top+1
+  stats(c);sound(3);saveGame();sheet('character')
+ })
+ b.id='forge6';b.disabled=inv.coins<cost
+}
+const events6=[
+ ['摔落的郵袋','一封沾滿露水的信滑出郵袋，信封上還黏著星砂。','曬乾郵件','替郵差趕路'],
+ ['迷航的燈船','你在草叢裡發現一盞小紙燈。燈芯未熄，還能為誰照亮一段路。','修補燈座','放回河面'],
+ ['旅行藥師','藥師的鈴蘭草灑了一地。她急著出發，想請你搭把手。','幫忙分藥','護送藥箱']
+]
+function encounter6(){
+ if(journey.event)return
+ const sites=[[-20,15,11],[-104,-9,17],[60,-70,19]]
+ const j=sites.findIndex(([x,z,r],i)=>!(journey.sites&(1<<i))&&hypot(x-p.x,z-p.z)<r)
+ if(j<0)return
+ journey.sites|=1<<j
+ journey.event=1+Math.floor(Math.random()*3)
+ earned6('✦ 野外奇遇　·　打開旅誌 J 選擇行動')
+ sound(3);saveGame()
+}
+function eventPage6(line,btn){
+ const id=journey.event,[name,body,a,b]=events6[id-1]
+ line('偶遇　／　'+name,'h2')
+ line(body)
+ for(const [i,label] of [a,b].entries()){
+  btn(label+(i?'　風幣 +25':'　星砂 +2'),()=>{
+   if(journey.event!==id)return
+   journey.event=0
+   if(i)inv.coins+=25;else inv.ore+=2
+   sound(3);saveGame();sheet('journal')
+   $('content').prepend(line(label+'完成　·　'+(i?'風幣 +25':'星砂 +2')))
+  }).id='option6'+i
+ }
+}
+// 追加在舊物品後，舊存檔的索引不變。
+const cache6=addItem('寶箱',-60,42,2)
+cache6.o.visible=false
+function chimes6(line,btn){
+ const inside=hypot(p.x+57,p.z-42)<19
+ if(cache6.got){line('✓ 晨鈴村　·　已尋回鐘匠的藏寶');return}
+ if(journey.bell){
+  line('鐘匠的寶箱已現身，從晨鈴村錨點向西走 6 公尺。')
+  return
+ }
+ if(!inside)return
+ line('鐘匠的暗號','h2')
+ line('「風先來，船最後靠岸，浪聲夾在中間。」依序敲響三枚銅鈴。')
+ const note=line('◇　◇　◇')
+ const sequence=['風','浪','船']
+ let step=0
+ for(const [j,name] of ['船','風','浪'].entries()){
+  btn('♬ '+name,()=>{
+   if(journey.bell)return
+   if(ac&&settings.volume)pluck6(ac.destination,[76,69,72][j],ac.currentTime,1.4,.4*settings.volume)
+   if(sequence[step]!==name){step=0;note.textContent='餘音消散，再從第一聲開始。';return}
+   note.textContent=sequence.slice(0,++step).join('　✧　')
+   if(step===3){
+    journey.bell=true;saveGame();sheet('journal')
+   }
+  }).id='bell6'+j
+ }
+}
+// 嵐冠山巔。紅色預告線與第二階段彈道共用角度。
+const crown6=group(scene)
+crown6.visible=false
+const glow6=new T.MeshBasicMaterial({color:0xff7046,transparent:true,depthWrite:false})
+for(let i=0;i<12;i++){
+ const ray=group(crown6)
+ ray.rotation.y=i*pi/6
+ mesh(ray,box,glow6,0,.16,6,.1,.052,12)
+}
+function summit6(){
+ const present=!!boss.hp&&distance(boss.pos)<24&&goal&&count6()===3
+ $('boss6').hidden=!present
+ crown6.visible=false
+ if(!present)return
+ if(!journey.arrival){
+  journey.arrival=true
+  earned6('阿嵐　「敲響三枚碎片，讓牠聽見回家的路！」')
+  for(let i=0;i<3;i++)wave(boss.pos,i,4+3*i)
+  sound(4)
+ }
+ const phase=boss.hp<=boss.max/2
+ const warn=boss.state==='攻擊'&&boss.freeze<=game.time
+ crown6.visible=warn&&phase
+ crown6.position.copy(boss.pos)
+ glow6.opacity=.5+.3*sin(game.time*20)
+ $('bossTitle6').textContent='嵐冠巨獸　'+(phase?'Ⅱ':'Ⅰ')+'　'+(warn?(phase?'避開紅線':'閃避撲擊')+' '+boss.delay.toFixed(1)+'s':Math.ceil(100*boss.hp/boss.max)+'%')
+ $('bossLife6').style.width=boss.hp/boss.max*100+'%'
+}
+function finale6(){
+ return '三聲鐘響掠過海面，停了七日的風再度揚起船帆。<br>阿嵐聽見甲板上傳來三下輕敲。她等的人回來了。<br><br>星脈碎片 3/3　·　擊敗 '+game.kills+' 名敵人'
+}
 // 同一關節的固定網格合併，顏色改由頂點傳入，眼睛與可切換裝備維持獨立
 const modelMat=paint(navy).clone();modelMat.uniforms.lightDir.value=sun;
 modelMat.vertexShader='attribute vec3 pigment;varying vec3 ink;'+modelMat.vertexShader.replace('void main(){','void main(){ink=pigment;');
@@ -4077,18 +4433,18 @@ function tick(dt){
 game.elapsed+=dt;if(race.on){move(dt);raceStep(dt);return}if(game.time-savedAt>7)saveGame();game.hint-=dt;game.shake=max(0,game.shake-dt);
 move(dt);combat(dt);spellStep(dt);gather(dt);for(let m of enemies)updateAI(m,dt);
 current().hp=player.hp;if(!player.hp&&party.some(c=>c.hp))select(party.findIndex(c=>c.hp),true);
-if(!player.hp||(bossDown&&!celebrated)){celebrated=bossDown;game.mode=player.hp?'won':'dead';if(player.hp)saveGame();dialog(player.hp?'第一章完成 · 風再起時':'旅途暫歇','擊敗 '+game.kills+' 名敵人　·　'+Math.floor(game.elapsed)+' 秒',player.hp?'繼續探索':'返回錨點',false)}
+if(!player.hp||(bossDown&&!celebrated)){celebrated=bossDown;game.mode=player.hp?'won':'dead';if(player.hp){saveGame();ring7()}dialog(player.hp?'第一章完成 · 風再起時':'旅途暫歇',player.hp?finale6():'擊敗 '+game.kills+' 名敵人　·　'+Math.floor(game.elapsed)+' 秒',player.hp?'繼續探索':'返回錨點',false)}
 }
 function frame(ms){
 requestAnimationFrame(frame);let dt=min(.095,(ms-last)/1000);last=ms;
-if(document.hidden||!['play','title'].includes(game.mode))return;
+if(game.mode==="play"||mix6)score6();if(document.hidden||!['play','title'].includes(game.mode))return;
 // 解析度調整會清空畫布，必須先調整再繪製當幀。
 frames++;if(ms-stamp>900){$('fps').textContent=Math.round(frames*1000/(ms-stamp))+' FPS';auto(frames*1000/(ms-stamp),(ms-stamp)/1000);stamp=ms;frames=0}
 game.time+=dt;wind.value=game.time;rotor.rotation.z+=dt*.32;clouds.rotation.y+=dt*.002;
 // 標題和圖鑑等待模型就緒，進入遊戲或載入失敗時仍可使用幾何角色。
 hero.root.visible=hero.shade.visible=game.mode!=='title'||document.body.dataset.rig!=='loading';
 lootGroup.visible=!race.on&&game.mode!=='title';if(game.mode==='play'){for(let left=dt;left>0&&game.mode==='play';left-=1/60)tick(min(left,1/60))}
-cycle(dt);animateHero(dt);cameraStep();effects(dt);spellView(dt);if(game.mode!=='title')UI();
+cycle(dt);animateHero(dt);cameraStep();effects(dt);show6(dt);spellView(dt);if(game.mode!=='title')UI();
 else for(let m of enemies){m.root.visible=distance(m.pos)<28&&distance(m.pos)>8;m.tag.hidden=true;m.ring.visible=false} 
 if(gallery&&active>=2&&(!rig11||rig11.kind===sample11))renderGalleryWeapon();
 else renderWorld();
