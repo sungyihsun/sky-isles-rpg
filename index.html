@@ -1497,7 +1497,7 @@ const terrain=new T.PlaneGeometry(512,512,330,330);
 terrain.rotateX(-pi/2);
 let pos=terrain.attributes.position,colors=[];
 for(let i=0;i<pos.count;i++){let x=pos.getX(i),z=pos.getZ(i),r=lane9(x,z),v=noise(x*.21,z*.21);pos.setY(i,ground(x,z));let n=noise(x*.062,z*.062)+v*.42;
-let col=new T.Color(0x324934).lerp(new T.Color(0x70914a),clamp(.8+n*2,0,1)).lerp(new T.Color(0xabb760),clamp(n*2+.03,0,1)).lerp(new T.Color(0xa68a60),clamp((v-.24)*4.5,0,1)).lerp(new T.Color(0xb6926e),clamp(2.23-r+v*1.2,0,1));colors.push(...col.toArray())}
+let col=new T.Color(0x184538).lerp(new T.Color(0x699e50),clamp(.8+n*2,0,1)).lerp(new T.Color(0xbace64),clamp(n*2+.03,0,1)).lerp(new T.Color(0xa68a60),clamp((v-.24)*4.5,0,1)).lerp(new T.Color(0xb6926e),clamp(2.23-r+v*1.2,0,1));colors.push(...col.toArray())}
 terrain.setAttribute('color',new T.Float32BufferAttribute(colors,3));terrain.computeVertexNormals();
 const landMesh=mesh(scene,terrain,new T.MeshLambertMaterial({vertexColors:true}),0,0,0);
 // 土路以地形座標混入細砂、斑駁土層與低頻深淺，沿用原有動態投影
@@ -1510,7 +1510,7 @@ float earth=smoothstep(-.024,.078,diffuseColor.r-diffuseColor.g+.075*(macro.g-.5
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.39,.287,.174)*(.72+.41*macro.x),earth*.43);
 diffuseColor.rgb*=.38+macro.x*.56+grain.x*.41+grain.z*.31;
 float bank=1.-smoothstep(36.8,40.4,length(soilP.xz-vec2(86.,23.))+macro.y*1.6);
-diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.172,.109)*(.52+grain.r),bank);`);
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.75,.57,.31)*(.66+.55*grain.r),bank);`);
 };
 // 天空以視線高度著色，雲層由交疊的圓形雲團組成
 const sky=mesh(scene,new T.SphereGeometry(275,32,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 dir;
@@ -1528,7 +1528,7 @@ let x=v.getX(i),y=v.getY(i),z=v.getZ(i),r=1+.19*sin(7*x+4*z)+.08*sin(z*9+y);
 v.setXYZ(i,x*r+y*.35,y+.082*sin(8*z+2*x)+.055*cos(6*x-3*z),z*r)}
 ridge8.computeVertexNormals()}
 const hills=batch(ridge8,new T.MeshLambertMaterial({flatShading:true}),82);
-for(let i=0;i<82;i++){let a=i*2.4,r=288+rand()*33,h=18+rand()*38;instance(hills,i,sin(a)*r,h*.35-9,cos(a)*r,31+rand()*23,h,37,i%3?0x548cae:0x70aeb6,a)}
+for(let i=0;i<82;i++){let a=i*2.4,r=288+rand()*33,h=18+rand()*38;instance(hills,i,sin(a)*r,h*.35-9,cos(a)*r,31+rand()*23,h,37,i%3?0x305376:0x487c88,a)}
 // 植物批次與草尖風場，使用世界座標維持連續波動
 const wind={value:0},blade=new T.BufferGeometry();
 blade.setAttribute('position',new T.Float32BufferAttribute([-.12,0,0,.12,0,0,.06,1,.1,0,0,-.13,0,0,.13,-.12,.84,0],3));
@@ -1539,7 +1539,7 @@ blade.setAttribute('position',new T.Float32BufferAttribute(tuft9,3));
 const grassMat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{clock:wind},vertexShader:`
 uniform float clock;varying vec3 tint;
 void main(){vec4 p=instanceMatrix*vec4(position,1.);float w=sin(p.x*.8+p.z*.45+clock*2.4)+.4*sin(p.z*2.+clock);
-p.x+=w*.14*position.y;tint=mix(vec3(.032,.049,.012),vec3(.321,.346,.089),position.y)*(.86+.12*w+.22*sin(p.z*.51+p.x*.37));
+p.x+=w*.14*position.y;tint=mix(vec3(.016,.068,.048),vec3(.335,.53,.089),position.y)*(.86+.12*w+.22*sin(p.z*.51+p.x*.37));
 gl_Position=projectionMatrix*viewMatrix*p;}`,fragmentShader:`varying vec3 tint;void main(){gl_FragColor=vec4(tint,1.);
 #include <colorspace_fragment>
 }`});
@@ -1643,7 +1643,7 @@ instance(m,i,x,y,z,W,H,W,0x86644c,a);obstacles.push([x,z,.35*W]);
 for(let j=0;j<22;j++){let k=j*2.4+a,l=j/22,sx=W*(2.36+.48*sin(j)),d=(2.19-1.33*l)*W;
 instance(fringe10,22*i+j,x+cos(k)*d,y+(2.94+l*3.1)*H,z+sin(k)*d,sx,1.6*max(H,.74*W),1,j<10?0xd6df9a:0xfff0ca,-k+pi/2)}
 for(let j=0;j<6;j++){let k=a+j*2.4,dr=j===5?0:1.46-.12*j,f=.86+.19*sin(i+j*14);
-instance(leaves,i*6+j,x+cos(k)*dr*W,y+(3.24+j*.43)*H,z+sin(k)*dr*W,1.28*W*f,1.09*max(H,W*.7)*f,1.32*W*f,[0x394e32,0x586339,0x687438,0x788442,0x94a152,0xb2ab58][j],k)}}}
+instance(leaves,i*6+j,x+cos(k)*dr*W,y+(3.24+j*.43)*H,z+sin(k)*dr*W,1.28*W*f,1.09*max(H,W*.7)*f,1.32*W*f,[0x163e37,0x225d48,0x427641,0x679740,0x8fba54,0xc0cf67][j],k)}}}
 // 遠方風車作為方向地標
 const mill=group(scene,-7,ground(-7,-26),-26);obstacles.push([-7,-26,2.7]);
 mesh(mill,new T.CylinderGeometry(1.65,2.6,9,12),0xd7bf96,0,4.35,0);
@@ -1674,13 +1674,17 @@ vec2 b=texture2D(fieldMap,q.yx*vec2(.29,.18)+vec2(-clock*.023,clock*.012)+a*.062
 vec3 N=normalize(vec3(a.x*.142+b.x*.096,1.,a.y*.128+b.y*.071));
 vec3 V=normalize(cameraPosition-w),R=reflect(-V,N);
 float f=.055+.92*pow(1.-clamp(dot(N,V),0.,1.),4.);
-vec3 lake=mix(vec3(.013,.102,.137),vec3(.122,.196,.123),smoothstep(27.,37.,r+a.x));
+vec3 lake=mix(vec3(.007,.094,.218),vec3(.023,.57,.49),smoothstep(12.,36.,r+3.*a.x));
 float line=.008+.065*texture2D(fieldMap,R.xz*.92).r;
-vec3 env=mix(vec3(.041,.067,.04),mix(vec3(.57,.704,.794),vec3(.092,.281,.476),smoothstep(.0,.79,R.y)),smoothstep(line-.046,line+.08,R.y));
+vec3 env=mix(vec3(.085,.22,.29),mix(vec3(.57,.704,.794),vec3(.092,.281,.476),smoothstep(.0,.79,R.y)),smoothstep(line-.046,line+.08,R.y));
 env=mix(env,vec3(.92,.398,.182),.76*dusk);
 vec3 c=mix(lake,env,f);c+=vec3(.29,.32,.34)*smoothstep(.45,.58,b.x-a.y)*pow(max(.0,1.-V.y),3.);float glint=max(0.,dot(R,solar));
 c+=vec3(1.,.87,.63)*(pow(glint,72.)*.58+pow(glint,518.)*2.);
-c+=.086*smoothstep(.21,.39,b.x+a.y)*smoothstep(35.8,36.8,r+.6*a.x);
+float shelf=smoothstep(21.,36.,r+.95*a.y);
+float ripple=sin(r*5.-clock*1.45+3.8*a.x+1.3*b.y);
+c+=vec3(.18,.35,.29)*shelf*smoothstep(.74,1.,ripple)*(.36+b.y);
+c+=vec3(.67,.91,.94)*smoothstep(.13,.36,b.x+a.y)*smoothstep(34.8,36.5,r+.86*a.x);
+c+=vec3(.74,.57,.29)*smoothstep(.952,1.,glint)*smoothstep(-.12,.16,b.x);
 gl_FragColor=vec4(c,.87);
 #include <colorspace_fragment>
 }`}),86,0,23);water.rotation.x=-pi/2;
@@ -1720,6 +1724,52 @@ let braces10=[];
 for(let i=0;i<4;i++){let y=.7+i*2.1,r=2.58-.107*y;for(let j=0;j<6;j++){let x=(j-2.5)*.58;braces10.push([x,y+.076*sin(i*6+j),Math.sqrt(r*r-x*x),.39,.16,.16,0xa17c63])}}
 join10(mill,braces10,wood10);
 const secondMill=mill.clone();secondMill.position.set(-57,1,42);scene.add(secondMill);obstacles.push([-57,42,2.7]);
+// 岸邊椰林。以單一實例網格畫出彎曲樹幹、葉脈與成對下垂的羽葉。
+function palms12(){
+ const vertices=[],colors=[]
+ function triangle(a,b,c,tone){
+  vertices.push(...a,...b,...c)
+  for(let v of [a,b,c])colors.push(...tone)
+ }
+ function strip(a,b,c,d,col){triangle(a,b,c,col);triangle(c,b,d,col)}
+ function trunk(i,j){
+  const t=i/15,r=.21-.101*t+.017*cos(i*pi),a=j*TAU/8
+  return [.77*t*t+r*cos(a),5.8*t,r*sin(a)]
+ }
+ for(let i=0;i<15;i++)for(let j=0;j<8;j++)
+  strip(trunk(i,j),trunk(i+1,j),trunk(i,j+1),trunk(i+1,j+1),i%2?[.29,.156,.082]:[.205,.113,.064])
+ for(let k=0;k<15;k++){
+  const a=k*2.4,up=k/14,l=2.9-up*1.38
+  function leaf(t,w,fall=0){
+   return [.77+l*t*cos(a)-w*sin(a),5.82+(1.9+2.3*up)*t-(3.27-.92*up)*t*t-fall,l*t*sin(a)+w*cos(a)]
+  }
+  for(let i=0;i<10;i++){
+   const t=i/10,u=t+1/10,w=.12+.33*sin(pi*t),green=.115+.23*up+.048*sin(i*13+k)
+   strip(leaf(t,-.036),leaf(t,.036),leaf(u,-.034),leaf(u,.034),[.21,.32,.046])
+   for(let side of [-1,1]){
+    const tip=leaf(t+.105,side*w,.23+.16*t)
+    triangle(leaf(t,0),leaf(u,0),tip,[green*(.34+.3*up),green,.043+.033*up])
+    triangle(leaf(u,0),tip,leaf(u+.075,side*w*.93,.315+.23*t),[.18*green,.74*green,.053])
+   }
+  }
+ }
+ const geo=new T.BufferGeometry()
+ for(let [name,data] of [['position',vertices],['color',colors]])geo.setAttribute(name,new T.Float32BufferAttribute(data,3))
+ geo.computeVertexNormals()
+ const palms=batch(geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),28)
+ for(let i=0;i<28;i++){
+  let a=(i%2?1:-1)*(.29+.16*Math.floor(i/2)+.045*sin(7*i)),r=38.4+1.9*sin(i*16),x=86-r*cos(a),z=23+r*sin(a),size=.94+.34*cos(i*8.)
+  instance(palms,i,x,ground(x,z)-.18,z,size,size,size,null,a+.62*sin(i*12))
+ }
+ // 遠山保留薄霧輪廓，岸邊植被則用較近的霧距。
+ for(const [material,factor] of [[hills.material,.34],[palms.material,.68]]){
+  material.onBeforeCompile=shader=>{
+   shader.vertexShader=shader.vertexShader.replace('#include <fog_vertex>',T.ShaderChunk.fog_vertex.replace('- mvPosition.z','- mvPosition.z * '+factor))
+  }
+  material.customProgramCacheKey=()=>'coast'+factor
+ }
+}
+palms12()
 // 湖水和草地共用日照，暗部保留青藍月光
 water.material.uniforms.day={value:1};water.material.fragmentShader='uniform float day;'+water.material.fragmentShader.replace('vec4(c,.87)','vec4(c*mix(vec3(.18,.32,.56),vec3(1.),day),.87)');
 const skyU=sky.material.uniforms;skyU.day={value:1};skyU.dusk={value:0};
@@ -1728,17 +1778,29 @@ clouds.visible=false;
 Object.assign(skyU,{fieldMap:fieldU10,clock:wind,solar:sunU10});
 sky.material.fragmentShader=`varying vec3 dir;uniform float day,dusk,clock;uniform vec3 solar;uniform sampler2D fieldMap;
 void main(){vec3 n=normalize(dir);float h=clamp(n.y,0.,1.),a=max(dot(n,solar),0.);
-vec3 haze=mix(vec3(.032,.065,.115),vec3(.76,.832,.84),day);
-haze=mix(haze,vec3(1.,.48,.236),.87*dusk);
-vec3 top=mix(vec3(.002,.006,.026),vec3(.058,.245,.482),day);
-top=mix(top,vec3(.156,.118,.251),.66*dusk);
-vec3 c=mix(haze,top,pow(smoothstep(-.05,.69,h),.45));
+vec3 haze=mix(vec3(.032,.065,.115),vec3(.67,.875,1.),day);
+haze=mix(haze,vec3(1.42,.49,.19),.97*dusk);
+vec3 top=mix(vec3(.002,.006,.026),vec3(.022,.237,.61),day);
+top=mix(top,vec3(.214,.091,.32),.92*dusk);
+vec3 c=mix(haze,top,pow(smoothstep(-.02,.68,h),.39));
 vec2 u=n.xz/(h+.085)*.084+vec2(clock*.0015,0.);
 vec2 f=texture2D(fieldMap,u).rg;float m=f.x+.26*texture2D(fieldMap,u*3.31+f*.044).y;
-float cover=smoothstep(.671,.823,m)*smoothstep(.015,.169,h);
-vec3 cloud=mix(vec3(.318,.395,.484),vec3(1.,.977,.914),smoothstep(.65,.92,m+f.y*.19));
-cloud=mix(cloud,vec3(1.,.54,.299),dusk*.58)*(.086+.93*day);
-c=mix(c,cloud,cover*.94);c+=vec3(1.,.78,.52)*(pow(a,9.)*.23+pow(a,360.)*.92+smoothstep(.99969,.99985,a))*day;
+// 海上積雲的迎光邊和背光面，細碎卷雲使用原有風場。
+float detail=texture2D(fieldMap,u*9.+f*.086).r;
+m+=.085*(detail-.5);
+float cover=smoothstep(.64,.745,m)*smoothstep(.012,.12,h);
+float bank=texture2D(fieldMap,u+solar.xz*.024).r;
+float bevel=smoothstep(.012,.138,f.x-bank);
+float glimmer=pow(a,6.);
+vec3 shadow=mix(vec3(.33,.53,.77),vec3(.37,.13,.255),dusk);
+vec3 lightCloud=mix(vec3(1.32,1.23,1.13),vec3(1.62,.49,.185),dusk);
+vec3 cloud=mix(shadow,lightCloud,smoothstep(.59,1.,m+.32*bevel+.15*h));
+cloud+=bevel*vec3(.8,.67,.47)*(.37+glimmer);
+float cirrus=smoothstep(.74,.95,texture2D(fieldMap,u*vec2(.8,5.)).g+.09*detail);
+c+=cirrus*.13*day;
+c=mix(c,cloud*(.045+.95*day+.21*dusk),cover);
+c+=vec3(1.,.68,.28)*(glimmer*.18+pow(a,65.)*.49+pow(a,500.)*.98+smoothstep(.9993,.99965,a)*2.)*day;
+c+=vec3(.44,.096,.044)*dusk*pow(a,9.);
 gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
 }`;
@@ -1750,9 +1812,12 @@ function cycle(dt){
 daytime=(daytime+dt)%600;let angle=daytime*TAU/600,day=clamp(.5+sin(angle)*1.65,0,1),dusk=max(0,1-abs(sin(angle))*3.4);
 water.material.uniforms.day.value=day;water.material.uniforms.dusk.value=dusk;skyU.day.value=day;skyU.dusk.value=dusk;light.intensity=.29+day*2.08;light.color.setRGB(.49+.51*day,.66+.245*day-.31*dusk,.99-.265*day-.3*dusk);
 sun.set(-cos(angle)-.78,max(.13,abs(sin(angle))*.83),-.81).normalize();light.position.copy(light.target.position).addScaledVector(sun,52);
-scene.children[0].intensity=.42+.97*day;scene.fog.color.setRGB(.036+.48*day+.33*dusk,.075+.548*day-.08*dusk,.15+.55*day-.235*dusk);
+scene.children[0].intensity=.42+.97*day;scene.fog.color.setRGB(.023+.405*day+.55*dusk,.05+.604*day-.029*dusk,.123+.77*day-.245*dusk);
+
+hills.material.color.setRGB(.12+day*1.21+dusk*.84,.2+day*1.14,.35+day*1.03);
+
 clouds.material.color.setRGB(.15+day*.85,.19+day*.8-.2*dusk,.32+day*.61-.18*dusk);
-stars.visible=day<.42;stars.position.copy(p);clouds.position.copy(p);hills.position.set(p.x,0,p.z);hills.scale.set(.57,.48,.57);
+stars.visible=day<.42;stars.position.copy(p);clouds.position.copy(p);hills.position.set(p.x,0,p.z);hills.scale.set(.57,.62,.57);
 lantern.color.setRGB(.24+1.2*(1-day),.235+.43*(1-day),.18+.037*(1-day));houses.visible=hypot(p.x+57,p.z-42)<100;secondMill.children[mill.children.indexOf(rotor)].rotation.z=rotor.rotation.z;
 for(let f of flags)f.rotation.y=.44*sin(game.time*3);
 for(let j=0;j<90;j++){let a=j*33+game.time*.08,x=p.x+sin(a)*(3+j%22),z=p.z+cos(a)*(3+j%22),s=.026+.017*sin(a*23);instance(dust,j,x,ground(x,z)+1.6+sin(a*9),z,s,s*1.8,s,null)}
@@ -2552,7 +2617,7 @@ function detect(){let gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_
 let device=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'';
 return /swiftshader|llvmpipe|software/i.test(device)||(navigator.hardwareConcurrency||4)<5?0:touch?1:2}
 const profiles=[
-{dpr:1,radius:47,gr:19,fog:.022,shadow:0},
+{dpr:1,radius:47,gr:19,fog:.016,shadow:0},
 {dpr:2,radius:84,gr:32,fog:.014,shadow:768},
 {dpr:2,radius:135,gr:49,fog:.0098,shadow:1024}];
 // 保留原始實例資料，只在移動超過四公尺時重新填入可見範圍
@@ -2622,8 +2687,10 @@ c=mix(c,blur/6.,.46*smoothstep(20.,69.,range));}
 c+=glow*(tier>1.5?.044:.026);
 c*=vec3(1.035,1.012,.986)*(1.-.178*dot(u-.5,u-.5));}
 // 保留天空高光層次，陰影輕微偏青
-float L=lum(c);c=mix(vec3(L),c,.934);c=pow(max(c,vec3(0.)),vec3(1.069,1.049,1.017));
-c+=vec3(.003,.006,.009)*(1.-smoothstep(.01,.20,L));
+float L=lum(c);c=mix(vec3(L),c,1.055);
+c=pow(max(c,vec3(0.)),vec3(1.093,1.062,1.034));
+c*=vec3(1.038,1.01,.978)*(1.-.22*dot(u-.5,u-.5));
+c+=vec3(.004,.008,.019)*(1.-smoothstep(.01,.20,L));
 c=min(c,vec3(.76))+.24*(1.-exp(-max(c-.76,vec3(0.))*4.1667));
 gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
@@ -2748,6 +2815,7 @@ function clips11(vrm){
 }
 // 材質保留作者的臉部線稿與 UV，高光只套用在原模型材質上
 // 測試替身專用的旅行套裝。以骨架空間的實際尺寸定位，換入正式 VRM 後不強加服裝。
+const hairBase12={value:new T.Color()},hairLight12={value:new T.Color()}
 function costume11(v,scale){
  const h=v.humanoid,root=v.scene,anchor=(name,x,y,z)=>{
   const carrier=group(root,x/scale,y/scale,z/scale);carrier.scale.setScalar(1/scale)
@@ -2779,6 +2847,42 @@ function costume11(v,scale){
  band(neck,gilt,[[.114,.151,.141,.017],[.109,.166,.154,.019]])
  band(waist,navy11,[[.022,.221,.188],[-.027,.232,.186],[-.102,.253,.204,.014]])
  band(waist,gilt,[[-.089,.254,.205,.013],[-.098,.256,.206,.014]])
+ // 斜襟與腰封，沿原披肩及腰帶的曲面加上金邊
+ band(neck,navy11,[[.084,.213,.167,.042],[.063,.235,.179,.076]])
+ band(neck,gilt,[[.066,.236,.18,.076],[.059,.238,.181,.079]])
+ band(waist,enamel,[[.115,.218,.189,.039],[.091,.224,.193,.045]])
+ band(waist,gilt,[[.094,.225,.194,.045],[.086,.226,.195,.045]])
+ const gem=new T.OctahedronGeometry(1)
+ for(let side of [-1,1]){
+  for(let i=1;i<=4;i++){
+   const x=i*.038
+   mesh(neck,gem,gilt,side*x,-.082+x*.57,.205-x*x*1.88,.008,.015,.008).rotation.z=-side*.41
+  }
+  mesh(waist,gem,gilt,side*.115,.017,.174,.018,.047,.012)
+  mesh(waist,gem,jewel,side*.115,-.045,.185,.015,.03,.011)
+ }
+ // 各旅人的髮簪隨頭骨轉動
+ const head=anchor('head',0,1.64,0),crests=[]
+ for(let i=0;i<4;i++){
+  const pin=group(head);crests.push(pin)
+  for(let side of (i===0?[1]:i===1?[-1]:[-1,1])){
+   const base=group(pin,side*.111,.094,.051)
+   base.rotation.y=side*.43
+   mesh(base,gem,navy11,0,0,-.01,.03,.033,.054)
+   const petal=(m,x,y,z,w,h,a)=>{mesh(base,gem,m,side*x,y,z,w,h,.012).rotation.z=-side*a}
+   const count=[5,3,2,6][i]
+   for(let j=0;j<count;j++){
+    const a=i===3?TAU*j/count:i===2?-.34+j*1.47:-.66+j*.49
+    const h=i===3?.026:i===2?.051-j*.022:.073-.009*j
+    petal(j%2?enamel:gilt,h*sin(a),h*cos(a),j*.002,i===3?.009:.017,h,a)
+   }
+   petal(navy11,0,0,.022,.034,.045,0)
+   petal(gilt,0,0,.031,.028,.036,0)
+   petal(jewel,0,0,.041,.019,.026,0)
+   petal(gilt,.009,-.062,.02,.004,.043,-.12)
+   petal(enamel,.014,-.119,.02,.012,.031,0)
+  }
+ }
  // 連續布條跨四節關節，頂點在相鄰兩根骨頭間線性混合。
  function panel(parent,kind,side,origin,width,end,length,bend,material){
   const bones=[],xyz=[],weights=[],indices=[],faces=[],colors=[]
@@ -2793,7 +2897,7 @@ function costume11(v,scale){
    xyz.push(origin[0]+side*u*length*.268+w*a,origin[1]-u*length+.046*a*a*u,origin[2]-u*bend-.018*cos(a*5.6)*u)
    let f=u*4,b=Math.floor(f);indices.push(b,min(b+1,4),0,0);weights.push(1-f+b,f-b,0,0)
    if(j&&k)faces.push(i-10,i-9,i,i-10,i,i-1)
-   colors.push(...(k===0||k===8||j===11?[1,.72,.25]:[.28,.34,.55]))
+   colors.push(...(k===0||k===8||j===11?[1,.78,.36]:k===4||j===9?[.88,.78,.85]:[.24+.29*u,.28+.27*u,.52+.15*u]))
   }
   let geo=new T.BufferGeometry()
   for(let [n,a,size] of [['position',xyz,3],['skinWeight',weights,4],['color',colors,3]])geo.setAttribute(n,new T.Float32BufferAttribute(a,size))
@@ -2812,7 +2916,7 @@ function costume11(v,scale){
   panel(neck,'Scarf',s,[s*.058,.017,-.169],.035,.049,.507,.25,gilt)
  }
  root.updateMatrixWorld(true);v.springBoneManager.setInitState()
- return {enamel,jewel,capes}
+ return {enamel,jewel,capes,crests}
 }
 
 function prepare11(v,kind){
@@ -2843,6 +2947,10 @@ function prepare11(v,kind){
     let prev=m.onBeforeCompile,key=m.customProgramCacheKey(),mode=/hair/i.test(label)?1:/tops/i.test(label)?2:0
     m.onBeforeCompile=(shader,ren)=>{
      prev(shader,ren)
+     if(mode===1){
+      Object.assign(shader.uniforms,{hairBase12,hairLight12})
+      shader.fragmentShader='uniform vec3 hairBase12,hairLight12;\n'+shader.fragmentShader
+     }
      shader.vertexShader='varying vec3 authored11;\n'+shader.vertexShader.replace('void main() {','void main() { authored11=position*'+scale.toFixed(7)+';')
      const detail=[
      `float h=authored11.y;
@@ -2851,7 +2959,12 @@ function prepare11(v,kind){
       if(abs(h-.548)<.007||abs(h-.182)<.008||abs(h-.574)<.004)cloth=vec3(.87,.47,.128);
       col=cloth*(.46+col.r*.75)+.045*rim;}`,
      `float band=1.-smoothstep(.012,.036,abs(authored11.y-1.769+.017*sin(authored11.x*17.)));
-      col+=vec3(.118,.094,.072)*band*max(0.,dot(viewDir,normal));`,
+      float luma=dot(col,vec3(.26,.58,.16));
+      float strand=smoothstep(.012,.245,luma);
+      float fade=1.-smoothstep(1.27,1.74,authored11.y);
+      float edge=1.-clamp(dot(viewDir,normal),0.,1.);
+      col=mix(hairBase12,hairLight12,clamp(.64*strand+.72*fade+.24*edge*edge,0.,1.))*(.51+strand*.83)
+         +(.048+.19*strand)*band*(1.-edge)+.085*pow(edge,4.)*hairLight12;`,
      `if(abs(authored11.x)<.138&&abs(abs(authored11.x)-.069)<.004)col=vec3(.76,.445,.183);
       if(authored11.y<1.196)col*=.53;`][mode]
      shader.fragmentShader='varying vec3 authored11;\n'+shader.fragmentShader.replace('col += totalEmissiveRadiance;', 'col += totalEmissiveRadiance;\n'+detail)
@@ -2875,13 +2988,18 @@ function prepare11(v,kind){
 function dress11(r){
  if(r.id===active)return
  r.id=active;r.grip.clear()
+ if(r.kind===sample11){
+  hairBase12.value.set([0xce482b,0x08385a,0x291444,0x849ccc][active])
+  hairLight12.value.set([0xffdb81,0x44ffe0,0xdf91ff,0xd6ffff][active])
+  r.outfit?.crests.forEach((o,i)=>o.visible=i===active)
+ }
  if(r.outfit){r.outfit.enamel.color.set(tints[active]);r.outfit.jewel.color.set(tints[active]);for(const m of r.outfit.capes)m.color.copy(r.outfit.enamel.color)}
  const weapon=weapons[active].clone()
  weapon.position.set(0,0,0);weapon.rotation.set(active===0?.79:active===3?.34:0,-.22,0);weapon.visible=true;weapon.scale.setScalar(.83)
  weapon.traverse(o=>o.layers.enable(1));r.grip.add(weapon)
  for(let {m,label,color} of r.tones){
   m.color.copy(color)
-  if(r.kind===sample11&&/hair/i.test(label))m.color.set([0xffeee1,0x82ddff,0xa48aff,0xc1f7ff][active])
+  if(r.kind===sample11&&/hair/i.test(label))m.color.set(0xffffff)
   if(r.kind===sample11&&/tops/i.test(label))m.color.set([0x374464,0x2b6e9a,0x634389,0x809cbd][active])
   if(r.kind===sample11&&/bottoms/i.test(label))m.color.set(0x35345b)
   if(/cloth|hair/i.test(label))m.outlineColorFactor.copy(m.color).multiplyScalar(.11)
