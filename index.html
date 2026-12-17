@@ -44,7 +44,21 @@ body[data-rig="loading"] #rigStatus{display:flex;align-items:center;gap:9px}
 #knob{width:54px;height:54px;background:#fffd;border:2px solid var(--gold);border-radius:50%;box-shadow:0 2px 12px #15315155}
 #hint{position:absolute;bottom:var(--b);left:50%;transform:translateX(-50%);padding:9px 14px;border-radius:40px;background:var(--glass);font-size:13px;white-space:nowrap}
 #labels>*{position:absolute;top:0;left:0;text-align:center;white-space:nowrap;will-change:transform}
-.enemy{font-size:12px}.enemy .bar{margin-top:2px;height:5px;width:84px}.enemy i{background:#ff745e}
+.enemy{font-size:12px}
+/* 預警底色隔開後方的刀光，外框不改變標籤與血條的排版。 */
+.enemy span.threat{position:relative;background:linear-gradient(100deg,#382435,#17182b 45%,#2c1b29);box-shadow:0 0 0 2px #211a2c,0 0 0 3px #e3b778,0 2px 6px 4px #0a091c70;border-radius:2px;text-shadow:0 1px 1px #090713;color:#fff6de}
+.enemy span.threat::before,.enemy span.threat::after{content:"";position:absolute;top:50%;width:6px;height:6px;background:#ff8058;border:1px solid #ffe4a3;transform:translateY(-50%) rotate(45deg)}
+.enemy span.threat::before{left:-9px}.enemy span.threat::after{right:-9px}
+/* 小螢幕上同時出現多隻敵人時，保留完整字級與血條。 */
+@media(max-width:960px){
+ #labels:has(.enemy:not([hidden]) ~ .enemy:not([hidden])) span.threat::before,
+ #labels:has(.enemy:not([hidden]) ~ .enemy:not([hidden])) span.threat::after{content:none}
+}
+
+.enemy .bar{margin-top:2px;height:5px;width:84px}.enemy i{background:#ff745e}
+/* 警示期間保留血條下緣位置，向上留出名牌間距。 */
+.enemy span.threat+.bar{position:relative;top:3px;margin-bottom:1px;height:7px;background:#171327;box-shadow:0 0 0 1px #0e0c1c,0 1px 3px #080619aa;border-radius:3px}
+.enemy span.threat+.bar i{background:linear-gradient(#ff8870,#ff5949);box-shadow:inset -1px 0 #ffd69e}
 #labels strong{font:bold 28px Georgia;color:#fff2b4;text-shadow:0 2px 4px #7d2624}
 #hurt{background:radial-gradient(transparent 49%,#ff482a99);opacity:0}
 @media(max-height:390px){#modal article{padding:8px 14px;line-height:1.35}#modal h2{font-size:20px}#message{margin:5px 0}}
@@ -168,7 +182,7 @@ button:focus-visible{outline:3px solid white;outline-offset:3px}
 <canvas id="view"></canvas>
 <div id="labels"></div><div id="hurt"></div>
 <section id="cover"><div id="intro"><div id="sig">✧　SONG OF THE SKY ISLES</div><h1>風嶼之歌</h1><h2 id="sub">星穹彼岸</h2>
-<button id="start" aria-live="polite" class="primary" disabled>晴風原野載入中…</button><button id="help" disabled aria-label="操作說明">?</button><button id="gallery" disabled>角色圖鑑</button><button id="trial" disabled>逐風試煉 <small id="record">限時穿環</small></button><a hidden id="tourLink">風景巡覽</a></div><span id="rigStatus" role="status">角色載入中…</span><div id="version">風之旅人　 /　 V8.0q</div></section>
+<button id="start" aria-live="polite" class="primary" disabled>晴風原野載入中…</button><button id="help" disabled aria-label="操作說明">?</button><button id="gallery" disabled>角色圖鑑</button><button id="trial" disabled>逐風試煉 <small id="record">限時穿環</small></button><a hidden id="tourLink">風景巡覽</a></div><span id="rigStatus" role="status">角色載入中…</span><div id="version">風之旅人　 /　 V8.3o</div></section>
 <section id="studio" hidden><article><small>✦　旅人圖鑑　 /　 VRM</small><h2 id="name8"></h2><div id="info8"></div><p id="bio8"></p><div id="moves8"></div><div id="roster8"></div></article><div id="tools11"><span id="model11" role="status"></span><button id="import11">試穿 VRM</button><button id="toggle11">切換新舊</button><button id="reset11">還原</button><input hidden id="local11" type="file" accept=".vrm"></div><div id="hint8">↔ 拖曳旋轉　·　僅供預覽，試煉由燼羽出戰</div><button id="back8" aria-label="返回">✕</button><button id="zoom8">特寫</button></section>
 <section id="hud" hidden><div id="boss6" hidden><span id="bossTitle6"></span><div class="bar"><i id="bossLife6"></i></div></div><div id="earned6" hidden role="status"></div><button id="log6"><span id="chapter6"></span><small id="lead6"></small></button>
 <canvas id="mini" width="192" height="192"></canvas><button id="mapBtn">地圖</button>
@@ -1553,9 +1567,11 @@ function earthMaps(){
 const earthDetail=earthMaps()
 // 土路以地形座標混入細砂、斑駁土層與低頻深淺，沿用原有動態投影
 landMesh.material.onBeforeCompile=shader=>{
+shader.uniforms.impactOrigin=grassMat.uniforms.forgePos;
+shader.uniforms.impactTint=grassMat.uniforms.forgeColor;
 shader.uniforms.fieldMap=fieldU10;shader.uniforms.soilMap=earthDetail;shader.uniforms.wet5=wet5;
 shader.vertexShader='varying vec3 soilP;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nsoilP=position;');
-shader.fragmentShader='varying vec3 soilP;uniform sampler2D fieldMap,soilMap;uniform float wet5;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+shader.fragmentShader='uniform vec3 impactOrigin,impactTint;varying vec3 soilP;uniform sampler2D fieldMap,soilMap;uniform float wet5;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 vec4 rough4=texture2D(soilMap,soilP.xz*.23);
 float shore=1.-smoothstep(.25,2.4,abs(length(soilP.xz-vec2(86.,23.))-37.));
 vec3 macro=texture2D(fieldMap,soilP.xz*.074).rgb,grain=texture2D(fieldMap,soilP.xz*.553).rgb;
@@ -1576,6 +1592,15 @@ float bank=1.-smoothstep(36.8,40.4,length(soilP.xz-vec2(86.,23.))+macro.y*1.6);
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.75,.57,.31)*(.66+.55*grain.r),bank);
 diffuseColor.rgb*=mix(.68,1.23,rough4.a)*(1.-.32*max(shore,wet5));`)
 .replace('#include <opaque_fragment>',`
+ // 共用命中光的座標與時間曲線，讓暖色沿土層和車轍起伏。
+ float flamePower=max(0.,impactTint.r-max(impactTint.g,impactTint.b));
+ if(flamePower>0.){
+  vec3 dHit=soilP-impactOrigin;
+  float dist2=dot(dHit,dHit);
+  float pool=(1.-smoothstep(4.25,11.45,dist2))*(.37+.63*smoothstep(2.,6.,dist2));
+  float reliefLight=clamp(.58+grain.g*.48+rough4.a*.45-.19*rut*earth,.48,1.38);
+  outgoingLight+=vec3(.18,.094,.007)*flamePower*pool*reliefLight;
+ }
  float heightFog=.45*(1.-smoothstep(-3.,11.,soilP.y))*smoothstep(16.,93.,distance(cameraPosition,soilP));
  outgoingLight=mix(outgoingLight, fogColor, heightFog);
  #include <opaque_fragment>`)
@@ -1634,13 +1659,58 @@ let petals8=new T.BufferGeometry(),verts8=[];
 for(let j=0;j<5;j++){let a=j*TAU/5;verts8.push(0,0,0,cos(a-.52),.45,sin(a-.52),cos(a+.52),.45,sin(a+.52),cos(a-.52),.45,sin(a-.52),1.32*cos(a),.67,1.32*sin(a),cos(a+.52),.45,sin(a+.52))}
 petals8.setAttribute('position',new T.Float32BufferAttribute(verts8,3));petals8.computeVertexNormals();
 // 將根盤、枝椏與樹幹烘焙為單一可實例化網格
+// 樹根只在建立實例時取樣，使用地表三角形的實際高度。
+const rootTips9=[]
+function fitTrunk9(x,y,z,W,H,a){
+ const {width,widthSegments:n}=terrain.parameters, stride=n+1,soil=terrain.attributes.position
+ function burial(angle){
+  const c=W*cos(angle),s=W*sin(angle)
+  let depth=0
+  for(const tip of rootTips9){
+   const u=(x+c*tip.x+s*tip.z+width/2)*n/width,v=(z+c*tip.z-s*tip.x+width/2)*n/width
+   const col=Math.floor(u),row=Math.floor(v),k=row*stride+col,f=u-col,t=v-row
+   const h=soil.getY(k+1),l=soil.getY(k+stride)
+   const groundY=f+t<1?soil.getY(k)*(1-f-t)+h*f+l*t:soil.getY(k+stride+1)*(f+t-1)+h*(1-t)+l*(1-f)
+   // 樹冠支點固定在 y+4H，根尖隨樹基下降並按比例延伸。
+   depth=max(depth,(y+H*tip.y-groundY)/(1-tip.y/4))
+  }
+  return depth
+ }
+ let drop=burial(a),yaw=a
+ if(drop>0){
+  for(let j=1;j<24 && drop>0;j++){
+   const b=a+(j%2?1:-1)*Math.ceil(j/2)*Math.PI/12,d=burial(b)
+   if(d<drop){drop=d;yaw=b}
+  }
+  drop+=.01
+ }
+ return {drop,yaw}
+}
 function timber9(){
 let xyz=[],rgb=[];
 function limb(g,x,y,z,a,b){
 g=g.toNonIndexed().rotateZ(a).translate(x,y,z).rotateY(b);let v=g.attributes.position;
 for(let j=0;j<v.count;j++){let X=v.getX(j),Y=v.getY(j),Z=v.getZ(j),w=.74+.18*sin(Math.atan2(X,Z)*13+Y*.31)+.12*sin(X*33+Z*26);xyz.push(X,Y,Z);rgb.push(w,w*.91,w*.88)}}
 limb(new T.CylinderGeometry(.133,.32,4.25,13),0,1.96,0,.035,0);
-for(let i=0;i<5;i++){limb(new T.CylinderGeometry(.12,.24,1.08,6),.35,.155,0,-2.18,i*1.257);
+// 每條根用四段拱形表面，兩側埋入土中，沿用每根 24 個三角形。
+for(let i=0;i<5;i++){
+ const reach=1.015+.135*cos(i*2.4),bend=.137*sin(i*3.81+.72)
+ const root=new T.BufferGeometry(),points=[],indices=[]
+ for(let j=0;j<5;j++){
+  const r=[.095,.304,.46,.742*reach,reach][j],w=[.175,.255,.226,.146,.039][j]
+  const crest=[.79+.12*sin(i*3.6),.46,.259,.107+.018*cos(i*2.1),-1.29][j]
+  const offset=bend*[0,.12,.6,1,.78][j]
+  for(let k=0;k<4;k++){
+   const edge=k===0||k===3
+   points.push(r,edge?(j===4?-1.38:-.34):crest*(k===1?1:.84),offset+w*[-1,-.22,.28,1][k])
+   const n=j*4+k
+   if(j&&k)indices.push(n-5,n-4,n,n-5,n,n-1)
+  }
+ }
+ root.setAttribute('position',new T.Float32BufferAttribute(points,3));root.setIndex(indices)
+ root.rotateY(i*1.257+.074*sin(i*2.34))
+ for(let k=16;k<20;k++)rootTips9.push(new V().fromBufferAttribute(root.attributes.position,k))
+ limb(root,0,0,0,0,0);
 limb(new T.CylinderGeometry(.066,.152,1.94,6),.58,2.81+i*.16,0,-.84,i*2.4)}
 let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.computeVertexNormals();return g}
 // 葉片沿橢球輪廓散生，使用實體雙面小葉，避開透明排序
@@ -1690,6 +1760,40 @@ for(let i=0;i<540;i++){let a=i*2.3999,r=58+random10()*124,x=r*sin(a),z=r*cos(a),
 if(lake(x,z)<42||lane9(x,z)<4||hypot(x+57,z-42)<29||abs(x)<8)h=0;
 for(let j=0;j<2;j++)instance(pine10,i*2+j,x,y+h*.49,z,h*.57,h,1,0xd8e1d4,a+j*pi/2)}
 const grass=batch(blade,grassMat,30000),flowers=batch(petals8,new T.MeshToonMaterial({side:T.DoubleSide}),1550),trees=batch(timber9(),new T.MeshLambertMaterial({vertexColors:true}),600),leaves=batch(crown9(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),600*6),stones=batch(stone9,gray9,450);
+// 沿用地表紋理，以世界座標決定每棵樹的取樣位置。遠景仍走簡化網格。
+const barkPalette=[0x906f57,0x825c4d,0x93694b,0x86644c,0x89685b,0x91684a,0x806354]
+trees.material.onBeforeCompile=shader=>{
+ shader.uniforms.woodField=fieldU10
+ shader.vertexShader='varying vec3 timberP;varying vec2 timberSeed;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ timberP=position;timberSeed=instanceMatrix[3].xz*.071;`)
+ shader.fragmentShader='varying vec3 timberP;varying vec2 timberSeed;uniform sampler2D woodField;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ float barkWeight=1.-smoothstep(7.5,14.,length(vViewPosition));
+ if(barkWeight>0.){
+ vec3 pWood=timberP;
+ vec2 knot=texture2D(woodField,timberSeed+pWood.xz*.39+pWood.y*.053).rg;
+ vec2 fiber=pWood.xz+vec2(.047,-.032)*knot+.017*sin(pWood.y*3.+timberSeed);
+ vec2 furrow=texture2D(woodField,timberSeed+fiber*1.95+pWood.y*vec2(.071,-.046)).rg;
+ // 長纖維隨樹身微彎，亮緣沿著深紋的一側延伸。
+ float az=atan(pWood.z,pWood.x+.035*(pWood.y-1.96)+.0001);
+ // 整數週期避免樹背接縫。樹節附近的紋路分岔，亮帶隨高度斷續。
+ float countWood=10.+floor(fract(timberSeed.x*3.7+timberSeed.y)*5.);
+ float twist=sin(az*3.+timberSeed.y+pWood.y*2.2);
+ float phase=az*countWood+timberSeed.x*4.+1.63*twist+2.9*knot.g+1.75*furrow.g;
+ float pocket=smoothstep(.28,.69,knot.r+.24*furrow.x-.10);
+ float ridge=sin(phase)+.32*sin(phase*2.+knot.r*3.);
+ float gloss=smoothstep(.29,1.07,ridge)*(.31+.69*pocket);
+ float moss=1.-smoothstep(.07,.34,pWood.y-.82*(knot.g-.41)-.17*furrow.r-.09*ridge);
+ vec3 bark=diffuseColor.rgb*(.64+.53*furrow.x+.36*furrow.y);
+ bark*=.80+.25*smoothstep(-1.,-.32,ridge);
+ bark+=vec3(.154,.089,.048)*gloss*(.61+.63*knot.r);
+ bark=mix(bark,vec3(.119,.172,.054)*(.53+furrow.g),moss*.81);
+ // 靠近土層時降低根部亮度，讓草叢與根脊交界有接觸陰影。
+ float foot=smoothstep(.29,.53,length(pWood.xz))*(1.-smoothstep(.03,.30,pWood.y));
+ bark*=1.-.44*foot;
+ diffuseColor.rgb=mix(diffuseColor.rgb,bark,barkWeight);
+ }
+`)
+}
 // 程式生成的路邊植物、絨球和碎石，沿用地面高度
 const gravel9=batch(rock,toon(0xffffff),860),wild9=batch(petals8,new T.MeshToonMaterial({side:T.DoubleSide}),1360),puff9=batch(new T.IcosahedronGeometry(1,0),toon(0xfffbd9),170),stem9=batch(tube,toon(0x659136),170);
 for(let i=0;i<860;i++){
@@ -1714,7 +1818,8 @@ if(j<3)instance(chips9,3*i+j,X,u,Z,r,r*.74,r*.85,null,k);
 instance(moss9,4*i+j,j?X:x,j?u-.025:y+.51*s,j?Z:z,.52,j?.28:.22,.52,null,k)}obstacles.push([x,z,.59*s])}
 if(m===trees){
 let shrub=i%5===3,tall=i%3===1&&!shrub,W=s*(shrub?.58:tall?.69:1.12),H=s*(shrub?.22:tall?1.31:1);
-instance(m,i,x,y,z,W,H,W,0x86644c,a);obstacles.push([x,z,.35*W]);
+const {drop,yaw}=fitTrunk9(x,y,z,W,H,a)
+instance(m,i,x,y-drop,z,W,H+drop/4,W,barkPalette[i%barkPalette.length],yaw);obstacles.push([x,z,.35*W]);
 for(let j=0;j<22;j++){let k=j*2.4+a,l=j/22,sx=W*(2.36+.48*sin(j)),d=(2.19-1.33*l)*W;
 instance(fringe10,22*i+j,x+cos(k)*d,y+(2.94+l*3.1)*H,z+sin(k)*d,sx,1.6*max(H,.74*W),1,j<10?0xd6df9a:0xfff0ca,-k+pi/2)}
 for(let j=0;j<6;j++){let k=a+j*2.4,dr=j===5?0:1.46-.12*j,f=.86+.19*sin(i+j*14);
@@ -2552,31 +2657,62 @@ for(let s of [-1,1])for(let i=0;i<4;i++){let o=part(wings,gem,i%2?gold:0xfff2ce,
 
 const player={hp:100,v:0,air:false,stride:0,speed:0,attack:0,combo:0,chain:0,hit:false,iframes:0,evade:0};
 const arc=mesh(hero.root,new T.RingGeometry(1.18,1.32,34,1,-1.22,2.44),new T.MeshBasicMaterial({color:0xffce65,transparent:true,side:T.DoubleSide,blending:T.AdditiveBlending,depthWrite:false}),0,.85,.28,1.58,1.58,1);arc.rotation.x=pi/2;arc.rotation.z=pi/2;arc.visible=false;
-const bladeHeat=new T.MeshBasicMaterial({color:0xffb83f,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:0})
+// 外層琥珀色輪廓只做透色，避免和劍芯、殘影三次加亮。
+const bladeHeat=new T.MeshBasicMaterial({color:0xc83a06,transparent:true,depthWrite:false,opacity:0})
 mesh(hero.sword,gem,bladeHeat,0,0,.685,.118,.066,.62).name='bladeAura'
 mesh(hero.sword,gem,bladeHeat,0,0,.685,.163,.091,.68)
 // 火焰在武器本地座標沿刃尖流動。VRM 與備用模型共用材質。
 const forgeBlade=new T.ShaderMaterial({
- transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,
+ transparent:true,depthWrite:false,side:T.FrontSide,
  uniforms:{burn:{value:0},clock:wind,fieldMap:fieldU10},
- vertexShader:`varying vec2 st;uniform float clock,burn;
+ vertexShader:`varying vec2 st;varying float across;uniform float clock,burn;
  void main(){
   st=uv;vec3 q=position;float f=uv.y;
-  q.xz*=.53+burn*(.64+.22*sin(f*32.-clock*18.+uv.x*6.283));
-  q.x+=.026*sin(19.*f-clock*13.)*burn;
+  // 用刃軸與視線取得橫向距離，劍翻轉時焰心仍沿著劍脊。
+  vec3 axis=normalize(mat3(modelViewMatrix)*vec3(0.,1.,0.));
+  vec3 side=cross(axis,normalize((modelViewMatrix*vec4(0.,position.y,0.,1.)).xyz));
+  across=dot(normalize(normalMatrix*normal),side)/max(.001,length(side));
+  float crest=pow(max(0.,sin(f*37.-clock*21.+uv.x*6.283)),3.);
+  // 從護手向刃尖展開，避免寬焰包住手掌。
+  float flare=smoothstep(.04,.30,f);
+  q.xz*=.79+burn*(1.04+.43*flare+(.42+.35*flare)*crest+.10*sin(f*18.-clock*12.));
+  q.x+=.013*sin(19.*f-clock*13.)*burn;
   gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);
  }`,
- fragmentShader:`varying vec2 st;uniform float clock,burn;uniform sampler2D fieldMap;
+ fragmentShader:`varying vec2 st;varying float across;uniform float clock,burn;uniform sampler2D fieldMap;
  void main(){
   float n=texture2D(fieldMap,vec2(st.x*.6,st.y*.4-clock*.8)).g;
   float core=smoothstep(.27,.8,n+.16*st.y);
-  float a=smoothstep(.0,.09,st.y)*(1.-smoothstep(.75,1.,st.y));
-  gl_FragColor=vec4(mix(vec3(1.,.04,.002),vec3(1.,.69,.08),core),burn*a*(.23+.62*core));
+  float a=smoothstep(.0,.1,st.y)*(1.-smoothstep(.91,1.,st.y));
+  float lick=.5+.5*sin(18.*st.y-clock*22.+st.x*6.283);
+  // 兩股不同流速的焰紋沿刃尖匯流，保持劍脊連續。
+  float flow=st.y*32.-clock*18.;
+  float warp=sin(st.y*17.-clock*7.+across*3.);
+  float branch=sin(flow+1.4*warp+across*2.4);
+  float vein=smoothstep(-.74,.78,branch+.34*sin(flow*1.83+across*5.+warp));
+  float d=abs(across+.08*(n-.5)+.108*warp+.044*branch);
+  float center=1.-smoothstep(.13+.10*vein,.38+.19*vein,d);
+  float mantle=1.-smoothstep(.36+.08*branch,.67+.14*core+.075*warp,d);
+  vec3 heat=mix(vec3(1.2,.19+.075*lick,.003),vec3(1.72,.60+.32*core,.025),mantle);
+  heat=mix(heat,vec3(1.9,.89+.25*vein,.078+.265*vein),center);
+  float thread=1.-smoothstep(.02,.11,abs(d-.56-.14*warp));
+  heat+=thread*vein*vec3(.35,.42,.13);
+  // 讓上段焰芯沿劍脊收尖，外層保留流動的橙紅色。
+  float point=smoothstep(.57,.74,st.y);
+  float spine=abs(across+.024*warp);
+  float ridge=1.-smoothstep(.15,.36,spine+.09*smoothstep(.84,.98,st.y));
+  heat=mix(heat,vec3(1.03,.086,.002),point*smoothstep(.39,.81,spine)*.72);
+  heat=mix(heat,vec3(1.72,1.16,.69+.11*vein),point*ridge);
+  // 刃線與外焰間留一道隨熱流起伏的暗橙色，分離交疊的火光。
+  float seam=abs(spine-.59-.04*warp);
+  float split=1.-smoothstep(.082,.157,seam);
+  heat=mix(heat,vec3(.96,.022+.024*lick,.003),split*.99);
+  gl_FragColor=vec4(heat,smoothstep(.02,.56,burn)*a*.97);
   #include <colorspace_fragment>
  }`
 })
 const swordFlame=mesh(hero.sword,new T.CylinderGeometry(.027,.094,1.18,9,20,true),forgeBlade,0,0,.754)
-swordFlame.rotation.x=pi/2;swordFlame.name='edgeFlame'
+swordFlame.rotation.x=pi/2;swordFlame.name='edgeFlame';swordFlame.renderOrder=2
 function animateHero(dt){
  bladeHeat.opacity=active===0&&player.attack>0?.84*sin(pi*player.attack/durations[player.combo]):0
 if(enabled11)update11(dt);
@@ -2614,11 +2750,23 @@ const project=new V(),camDir=new V();
 function node(tag,cls){let e=document.createElement(tag);e.className=cls;$('labels').appendChild(e);return e}
 function pin(e,x,y,z){
 project.set(x,y,z).project(camera);e.hidden=project.z>1||project.z<0||abs(project.x)>1.1||abs(project.y)>1.1;
-if(!e.hidden)e.style.transform='translate('+((project.x+1)*innerWidth*.5)+'px,'+((1-project.y)*innerHeight*.5)+'px) translate(-50%,-100%)'}
+if(!e.hidden){
+ const py=(1-project.y)*innerHeight*.5
+ // 血條對齊像素，避免邊緣與底色混合。傷害數字仍可平滑浮動。
+ const top=e.classList.contains('enemy')?Math.round(py):py
+ e.style.transform='translate('+((project.x+1)*innerWidth*.5)+'px,'+top+'px) translate(-50%,-100%)'
+}
+}
 const numbers=Array.from({length:22},()=>({e:node('strong',''),life:0})),sparks=Array.from({length:56},()=>({o:mesh(scene,gem,new T.MeshBasicMaterial({color:0xffdf72}),0,0,0,.044,.105,.044),v:new V(),life:0}));
 let ni=0,si=0;
 function impact(q,n,bad=false,id=active){
-let f=numbers[ni++%numbers.length];f.life=.76;f.x=q.x;f.y=q.y+1.45;f.dx=(bad?-1:1)*(innerWidth<700?63:86);f.z=q.z;f.e.style.fontSize=innerWidth<700?"26px":"36px";f.e.style.textShadow="0 2px 3px #260e25,0 0 6px #240e25";f.e.style.webkitTextStroke="1px #401727";f.e.style.paintOrder="stroke fill";f.e.textContent=bad?'−'+n:n;f.e.style.color=bad?'#ff9376':'#fff1a1';
+let f=numbers[ni++%numbers.length];f.life=.76;f.x=q.x;f.y=q.y+1.45;f.dx=(bad?-1:1)*(innerWidth<700?63:86);// 出劍時保留握把至劍尖的視線，數值接近螢幕邊界時換側。
+if(!bad&&id===0&&typeof n==='number'){
+ const x=(project.copy(q).project(camera).x+1)*innerWidth*.5
+ const offset=f.dx+min(82,innerWidth*.09)
+ f.dx=x+offset+46<innerWidth?offset:-min(offset,max(0,x-46))
+}
+f.z=q.z;f.e.style.fontSize=innerWidth<700?"26px":"36px";f.e.style.textShadow="0 2px 3px #260e25,0 0 6px #240e25";f.e.style.webkitTextStroke="1px #401727";f.e.style.paintOrder="stroke fill";f.e.textContent=bad?'−'+n:n;f.e.style.color=bad?'#ff9376':'#fff1a1';
 for(let i=0;i<9;i++){let b=sparks[si++%sparks.length];b.life=.32;b.o.material.color.set(bad?0xff7253:tints[id]);b.o.material.blending=T.AdditiveBlending;b.o.material.transparent=true;b.o.material.depthWrite=false;b.o.position.copy(q);b.o.position.y+=.64;const a=i*2.399+game.time,r=6+(i%4)*1.4
 rand();rand();rand()
 b.v.set(cos(a)*r,1.5+sin(a)*r*.8,sin(3*a)*r*.5)
@@ -2772,9 +2920,12 @@ function moonCoat(o){
   const mat=base.clone()
   mat.uniforms.lightDir=base.uniforms.lightDir
   mat.uniforms.daylight=skyU.day
-  mat.fragmentShader='uniform float daylight;\n'+base.fragmentShader.replace('gl_FragColor=vec4(color,1.);',`
+  mat.uniforms.strikeLight={value:0}
+  mat.fragmentShader='uniform float daylight,strikeLight;\n'+base.fragmentShader.replace('gl_FragColor=vec4(color,1.);',`
    float edge=(1.-smoothstep(.31,.77,max(0.,dot(n,v))))*smoothstep(-.86,.12,n.y-.46*n.x);
    color+=vec3(.04,.37,.63)*edge*(1.-daylight);
+   float reflection=.41+.59*pow(1.-abs(dot(n,v)),2.);
+   color+=vec3(.86,.46,.19)*reflection*strikeLight;
    gl_FragColor=vec4(color,1.);`)
   nightCoats.set(base,mat)
  }
@@ -2944,7 +3095,7 @@ function distance(q){return hypot(q.x-p.x,q.z-p.z)}
 function updateAI(m,dt){
 if(!m.hp)return;
 let far=distance(m.pos)>(m===boss?45:quality===0?22:35);m.root.visible=!far;if(far){if(m.state!=='巡邏'){m.pos.copy(m.home);m.state='巡邏'}return}
-if(m.freeze>game.time){m.hpbar.style.width=100*m.hp/m.max+'%';m.label.textContent='❄ 凍結';m.ring.visible=false;return}
+if(m.freeze>game.time){m.label.classList.remove('threat');m.hpbar.style.width=100*m.hp/m.max+'%';m.label.textContent='❄ 凍結';m.ring.visible=false;return}
 if(m.slow>game.time)dt*=.5;
 let q=m.pos,d=distance(q),t=game.time,dx=p.x-q.x,dz=p.z-q.z;
 let bow=m.kind===1,giant=m===boss,phase=giant&&m.hp<=m.max*.5;
@@ -2979,6 +3130,7 @@ const flinch=clamp(m.flash/.13,0,1),warning=m.state==='攻擊',base=[1,.89,1.42,
  }
  m.o.rotation.x=m.flash>0?-.38:m.state==='攻擊'?.48*sin(m.delay*7):0;
 m.ring.visible=!bow&&m.state==='攻擊';m.hpbar.style.width=100*m.hp/m.max+'%';
+m.label.classList.toggle('threat',m.ring.visible);
 m.label.textContent=(m.until>t?['♨','◉','ϟ','❄','彡','◆'][m.aura]+elements[m.aura]+' ':'')+(m.ring.visible?'！即將撲擊':m.state==='發現'?'！':m.name+(phase?' Ⅱ':'')+(m.shield?' · '+elements[m.shield-1]+'盾':''))
 }
 // Combat：前搖、單次命中窗口、收招與連段緩衝
@@ -3044,8 +3196,8 @@ function bladeLight(){
   arc.rotation.y=side*(u-.55)*2.55
   arc.position.y=.98;arc.position.z=.04
   if(active===0){
-   // 劍光沿真實軌跡生成。僅在命中後保留靠近敵人的短促衝擊波。
-   f.alpha.value=player.hit&&u>.435?power*.38:0
+   // 劍光沿真實軌跡生成。地面衝擊由實際受擊位置的火焰處理，避免產生第二道揮砍。
+   f.alpha.value=0
    ribbon.visible=f.alpha.value>.01
    arc.rotation.x=pi*.50+side*.1
    arc.position.y=.32
@@ -3060,36 +3212,105 @@ const swingLight=bladeLight()
 // 以世界座標保存最近 140ms 的劍刃軌跡。角色前進時舊光跡不會跟著根節點平移。
 const traceSword=(()=>{
  const count=16,points=new T.BufferAttribute(new Float32Array(count*6),3).setUsage(T.DynamicDrawUsage)
- const tex=new T.BufferAttribute(new Float32Array(count*4),2).setUsage(T.DynamicDrawUsage)
+ const steps=6,capacity=(count-1)*steps+1
+ const strip=new T.BufferAttribute(new Float32Array(capacity*6),3).setUsage(T.DynamicDrawUsage)
+ const tex=new T.BufferAttribute(new Float32Array(capacity*4),2).setUsage(T.DynamicDrawUsage)
  const geo=new T.BufferGeometry(),indices=[]
- for(let i=2;i<count*2;i+=2)indices.push(i-2,i-1,i,i,i-1,i+1)
- geo.setIndex(indices);geo.setAttribute('position',points);geo.setAttribute('uv',tex)
+ for(let i=2;i<capacity*2;i+=2)indices.push(i-2,i-1,i,i,i-1,i+1)
+ geo.setIndex(indices);geo.setAttribute('position',strip);geo.setAttribute('uv',tex)
  const mat=new T.ShaderMaterial({
   transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
-  uniforms:{strength:{value:0},clock:{value:0}},
+  uniforms:{strength:{value:0},clock:{value:0},dayGain:skyU.day},
   vertexShader:`varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`varying vec2 st;uniform float strength,clock;
+  fragmentShader:`varying vec2 st;uniform float strength,clock,dayGain;
   void main(){
    float u=st.x,v=st.y;
-   float flare=.56+.21*sin(24.*u-7.*v+clock*3.)+.105*sin(53.*u+v*12.);
+   // 近刃白熱、尾端收束，在劍身旁保留火舌。
+   float flare=.72-.52*u+.13*sin(36.*u-7.*v+clock*3.)+.08*sin(83.*u+v*12.);
+   float root=exp(-12.*u)*(1.-smoothstep(.35,.88,v))*(1.-dayGain);
+   // 日光下保留較長的琥珀色拖尾，避免額外白光淹沒草地細節。
+   flare=mix(flare,.56+.21*sin(24.*u-7.*v+clock*3.)+.105*sin(53.*u+v*12.),dayGain);
    float edge=.06+.024*sin(u*13.);
    float core=exp(-42.*abs(v-edge));
    float filament=exp(-68.*abs(v-.24-u*.18));
    float veil=exp(-v*3.2)*(1.-smoothstep(flare-.12,flare,v));
-   vec3 hot=vec3(1.,.195,.018)*veil+vec3(1.,.87,.42)*core+vec3(.92,.31,.012)*filament;
-   gl_FragColor=vec4(hot,strength*(1.-smoothstep(.04,1.,u))*1.5);
+   vec3 hot=vec3(1.,.82,.24)*root+vec3(1.,.195,.018)*veil+vec3(1.,.87,.42)*core+vec3(.92,.31,.012)*filament;
+   gl_FragColor=vec4(hot,strength*(1.-smoothstep(mix(.035,.04,dayGain),mix(.625,1.,dayGain),u))*1.5);
    #include <colorspace_fragment>
   }`
  })
  const trace=mesh(scene,geo,mat,0,0,0)
  trace.name='edgeHistory';trace.frustumCulled=false;trace.visible=false
+ // 原刃面側向鏡頭時會縮成一線。用同一組劍尖樣本補上朝向鏡頭的細光帶。
+ const rimGeo=new T.BufferGeometry()
+ const rimPos=new T.BufferAttribute(new Float32Array(capacity*6),3).setUsage(T.DynamicDrawUsage)
+ rimGeo.setIndex(indices);rimGeo.setAttribute('position',rimPos);rimGeo.setAttribute('uv',tex)
+ const rim=mesh(trace,rimGeo,new T.ShaderMaterial({
+  transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
+  blending:T.AdditiveBlending,uniforms:mat.uniforms,
+  vertexShader:`varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec2 st;uniform float strength,dayGain;
+  void main(){
+   float u=st.x,d=abs(st.y*2.-1.);
+   float taper=1.-smoothstep(.055,.38,u);
+   float line=1.-smoothstep(.07,.42,d);
+   vec3 heat=mix(vec3(1.,.12,.006),vec3(1.,.56,.085),line);
+   gl_FragColor=vec4(heat,strength*taper*(1.-smoothstep(.16,1.,d))*(.88-.35*dayGain));
+   #include <colorspace_fragment>
+  }`
+ }),0,0,0)
+ rim.frustumCulled=false;rim.renderOrder=3
+ const center=new V(),tangent=new V(),sight=new V(),wing=new V()
+ function tipLight(last){
+  rim.visible=quality>0 && last>0
+  if(!rim.visible)return
+  let end=0
+  for(let j=0;j<=last;j++){
+   const k=2*j,age=tex.getX(k)
+   center.fromBufferAttribute(strip,k)
+   sight.subVectors(camera.position,center)
+   tangent.fromBufferAttribute(strip,min(last,j+1)*2).sub(wing.fromBufferAttribute(strip,max(0,j-1)*2))
+   wing.crossVectors(sight,tangent).normalize().multiplyScalar(.069*(1-.65*min(1,age)))
+   rimPos.setXYZ(k,center.x-wing.x,center.y-wing.y,center.z-wing.z)
+   rimPos.setXYZ(k+1,center.x+wing.x,center.y+wing.y,center.z+wing.z)
+   end=j
+   if(age>=.38)break
+  }
+  rimPos.needsUpdate=true;rimGeo.setDrawRange(0,end*6)
+ }
+ // 沿劍尖各時間點釋出短促餘燼，位置只由採樣當下的劍刃方向決定。
+ const motes=batch(gem,new T.MeshBasicMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending}),count*4)
+ motes.name='bladeCinders';motes.frustumCulled=false;motes.visible=false
+ const spark=new V(),ray=new V(),tint=new T.Color()
+ function scatterBlade(){
+  let k=0
+  for(let i=1;i<n;i++){
+   const age=elapsed-times[i]
+   if(age<.01||age>.145)continue
+   ray.fromBufferAttribute(points,i*2).sub(spark.fromBufferAttribute(points,i*2+1)).normalize()
+   const seed=Math.round(times[i]*60)
+   for(let j=0;j<4;j++){
+    const a=seed*2.4+j*4.73
+    spark.fromBufferAttribute(points,i*2).addScaledVector(ray,age*(2.6+1.9*sin(a)))
+    spark.x+=age*1.4*cos(a);spark.y+=age*(1.7+sin(a*6.)-6*age);spark.z+=age*1.5*sin(a)
+    const fade=1-age/.15,r=(.014+.009*cos(a*4))*fade
+    dummy.position.copy(spark);dummy.scale.set(r,r*(2.3+sin(a)),r)
+    dummy.rotation.set(a*.3,a,age*4+a);dummy.updateMatrix()
+    motes.setMatrixAt(k,dummy.matrix)
+    tint.setRGB(2.8,.48+.33*sin(a*3),.033).multiplyScalar(fade)
+    motes.setColorAt(k++,tint)
+   }
+  }
+  motes.visible=k>0;motes.count=k
+  if(k){motes.instanceMatrix.needsUpdate=true;motes.instanceColor.needsUpdate=true}
+ }
  const tip=new V(),heel=new V(),times=new Float32Array(count)
  let n=0,combo=-1,elapsed=0
  return dt=>{
   elapsed+=dt
   const blade=rig11?.grip.children[0]||hero.sword
   const a=player
-  trace.visible=false
+  trace.visible=false;motes.visible=false
   if(!enabled11||gallery||game.mode!=='play'||active!==0||a.attack<=0||dt<=0){n=0;return}
   const phase=1-a.attack/durations[a.combo]
   if(combo!==a.combo||phase<.1||elapsed-times[0]>.12)n=0
@@ -3103,43 +3324,64 @@ const traceSword=(()=>{
   points.setXYZ(0,tip.x,tip.y,tip.z);points.setXYZ(1,heel.x,heel.y,heel.z)
   n=min(count,n+1)
   while(n>1&&elapsed-times[n-1]>.16)n--
-  for(let i=0;i<n;i++){
-   const age=(elapsed-times[i])/.14
-   tex.setXY(2*i,age,0);tex.setXY(2*i+1,age,1)
+  // 分別內插刃尖與刃根。保留原始樣本，避免重算骨架或碰撞。
+  const samples=points.array,last=(n-1)*steps
+  for(let j=0;j<=last;j++){
+   const i=Math.floor(j/steps),t=j/steps-i,next=min(n-1,i+1)
+   const age=(elapsed-times[i]+(times[i]-times[next])*t)/.14
+   tex.setXY(2*j,age,0);tex.setXY(2*j+1,age,1)
+   const k0=max(0,i-1)*6,k1=i*6,k2=next*6,k3=min(n-1,i+2)*6
+   for(let k=0;k<6;k++){
+    const a=samples[k0+k],b=samples[k1+k],c=samples[k2+k],d=samples[k3+k]
+    strip.array[j*6+k]=b+.5*t*((c-a)+t*((2*a-5*b+4*c-d)+t*(3*(b-c)+d-a)))
+   }
   }
-  points.needsUpdate=tex.needsUpdate=true;geo.setDrawRange(0,(n-1)*6)
+  strip.needsUpdate=tex.needsUpdate=true;geo.setDrawRange(0,last*6)
   mat.uniforms.strength.value=sin(pi*phase);mat.uniforms.clock.value=elapsed
+  tipLight(last)
   trace.visible=n>=2
+  if(trace.visible&&quality>0)scatterBlade()
  }
 })()
-// 受擊點周圍的火舌。近景使用多層相交的彎曲火片，以深度測試保留面具輪廓。
+// 橢圓截面沿熱流收尖。每道火舌仍共用一個實例批次。
 function buildFireVolume(){
- const geo=new T.PlaneGeometry(1,1,4,7)
+ const geo=new T.CylinderGeometry(.5,.5,1,10,9,true)
  const mat=new T.ShaderMaterial({
-  transparent:true,side:T.DoubleSide,depthWrite:false,
+  transparent:true,side:T.FrontSide,depthWrite:false,
   uniforms:{fieldMap:fieldU10,clock:wind},
-  vertexShader:`varying vec2 fireUV;varying float seed,life;
+  vertexShader:`varying float seed,life,rim,y,wave;
   uniform float clock;
   void main(){
-   fireUV=uv;seed=instanceColor.r;life=instanceColor.g;
+   seed=instanceColor.r;life=instanceColor.g;y=uv.y;
+   float phase=seed*37.+y*7.8-clock*18.;
+   wave=sin(phase);
+   float width=(.71+.18*sin(y*5.1)+.16*wave)*(1.-pow(y,1.83));
    vec3 p=position;
-   p.x+=uv.y*uv.y*(.32*sin(seed*27.+clock*16.)+.17*sin(seed*83.+uv.y*6.));
-   p.z+=.24*sin(uv.y*3.14159);
+   p.xz*=width;
+   p.x+=y*(.39*wave+.62*y*cos(seed*19.+clock*8.));
+   p.z+=y*.41*cos(phase*.78);
+   vec3 axis=normalize(mat3(modelViewMatrix)*mat3(instanceMatrix)*normal);
+   rim=abs(axis.z);
    gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(p,1.);
   }`,
-  fragmentShader:`varying vec2 fireUV;varying float seed,life;
+  fragmentShader:`varying float seed,life,rim,y,wave;
   uniform sampler2D fieldMap;uniform float clock;
   void main(){
-   vec2 st=fireUV;
-   float y=st.y;
-   vec2 uv=vec2(seed+st.x*.51,y*.48-clock*1.16+seed*.86);
-   float n=texture2D(fieldMap,uv).r+.41*texture2D(fieldMap,uv*2.61).g;
-   float shape=1.-length(vec2((st.x-.5)*(1.83+y*1.75),(y-.35)*1.42))+.52*(n-.74)-y*.18;
-   float a=smoothstep(.01,.21,shape)*smoothstep(.0,.13,y)*(1.-smoothstep(.84,1.,y));
+   vec2 uv=vec2(seed+rim*.28+wave*.08,y*.65-clock*1.45+seed*.86);
+   float n=texture2D(fieldMap,uv).r+.41*texture2D(fieldMap,uv*2.61).g-.7;
+   float curl=sin(y*13.+seed*53.+rim*5.-clock*23.);
+   float heat=rim*.79+.34-y*.77+.45*n+.12*wave+.15*curl;
+   // 讓外焰由熱流切開；焰芯沿同一股熱流向上收尖。
+   float fold=sin(19.*y-27.*clock+seed*73.+rim*8.+wave*1.8);
+   heat+=.09*fold-.06;
+   float a=smoothstep(.0,.12,y)*(1.-smoothstep(.72,1.,y-.14*n))*
+           smoothstep(-.11,.28,heat);
    if(a<.015)discard;
-   vec3 c=mix(vec3(1.,.016,.001),vec3(1.,.29,.007),smoothstep(.09,.48,shape));
-   c=mix(c,vec3(1.,.86,.23),smoothstep(.48,.83,shape+.22*(1.-y)));
-   gl_FragColor=vec4(c,a*life*.92);
+   vec3 c=mix(vec3(1.,.006,.001),vec3(1.,.24,.003),smoothstep(.24,.64,heat));
+   c=mix(c,vec3(1.24,.61,.033),smoothstep(.58,.89,heat));
+   float core=smoothstep(.79,.98,heat+.13*fold-.05*y);
+   c=mix(c,vec3(2.5,1.68,.16),core);
+   gl_FragColor=vec4(c,a*life*.99);
    #include <colorspace_fragment>
   }`
  })
@@ -3150,16 +3392,37 @@ function buildFireVolume(){
   emit(v,index){
    const t=.30-v.life,c=v.center
    const heat=clamp(v.life*5,0,1),limit=[6,11,17][quality]
+   // 收招時依目標到鏡頭的實際方向淡出前景，避免火光切過倒下的面具。
+   const bearing=Math.atan2(camera.position.x-c.x,camera.position.z-c.z)
+   const fadeNear=smoothstep6((t-.066)/.044)
+   // 命中後向外擴散，避開後仰的頭部，末段由原本的捲焰接手。
+   const spread=max(.89*smoothstep6((t-.067)/.038),smoothstep6((t-.08)/.067))*(1-smoothstep6((t-.18)/.053))
+   // 收招才沿攻擊方向的切線抬升一側，保留命中時刻與初始輪廓。
+   const roll=smoothstep6((t-.133)/.085)
+   // 擴散初期收束火舌，讓左右輪廓露出，捲起後再逐漸舒展。
+   const pinch=smoothstep6((t-.068)/.029)*(1-smoothstep6((t-.103)/.03))
    for(let i=0;i<limit;i++){
     const s=(i*.61803399)%1,a=s*TAU+t*2.5
-    const r=.46+(1-Math.exp(-t*16))*(.45+.31*cos(i*17))
+    const r=.46+(1-Math.exp(-t*16))*(.45+.31*cos(i*17))+.59*spread
     const front=clamp(cos(a)*sin(input.yaw)+sin(a)*cos(input.yaw),0,1)
-    const h=(.47+.82*(.5+.5*sin(i*11.35)))*(.72+.46*sin(10*t))*(1.-.55*front)
-    dummy.position.set(c.x+cos(a)*r,c.y+.03+h*.43+t*1.62+.12*sin(i*2.14),c.z+sin(a)*r)
-    dummy.rotation.set(.17*sin(a),-a+pi/2,-.26*cos(a))
-    dummy.scale.set(.53+.23*cos(i*3.6),h,.44);dummy.updateMatrix()
+    const side=cos(a)*v.travel.z-sin(a)*v.travel.x
+    // 迎向鏡頭的初燃貼地攤開，後側保留原來的升焰。
+    const facing=sin(a+bearing)
+    const rise=smoothstep6((t-.032)/.032)
+    const wash=(1-smoothstep6((t-.076)/.032))*smoothstep6((facing+.28+.20*rise)/.48)
+    // 熱氣由後側捲起，前景先退，留出手臂擺動空間。
+    const plume=rise*(1-smoothstep6((t-.075)/.035))*smoothstep6((-facing-.2)/.35)
+    const lift=roll*(.09+.58*side)-.08*spread+.42*plume
+    const h=(1-(.69+.10*rise)*wash)*(1+lift)*(.47+.82*(.5+.5*sin(i*11.35)))*(.72+.46*sin(10*t))*(1.-.55*front)
+    dummy.position.set(c.x+cos(a)*r,c.y+.03+h*.43+.13*spread+t*1.62*(1-.88*wash)+.12*sin(i*2.14),c.z+sin(a)*r)
+    dummy.rotation.set(.17*sin(a),-a+pi/2,-.26*cos(a)*(1-wash)+roll*.31)
+    // 上升時收束截面，讓伸長的焰尾在離散前逐漸冷卻。
+    const thinning=roll*max(0,side)
+    const span=1-.27*thinning-.34*pinch-.13*smoothstep6((t-.18)/.05)+(.56-.27*rise)*wash
+    dummy.scale.set((.53+.23*cos(i*3.6))*span,h*(1.+.09*sin(i*4.3)),.36*span);dummy.updateMatrix()
     fire.setMatrixAt(index,dummy.matrix)
-    fire.setColorAt(index++,attr.setRGB(s,heat*(1-.46*front),0))
+    const nearFade=fadeNear*smoothstep6((facing+.18+.28*(1-smoothstep6((t-.1)/.033)))/.42)
+    fire.setColorAt(index++,attr.setRGB(s,heat*(1-.46*thinning)*(1-nearFade)*(1-smoothstep6(clamp((front-.36)/.36,0,1))),0))
    }
    return index
   },
@@ -3439,8 +3702,47 @@ $('route').textContent=noticeTime>0?notice:'✧ '+task+' · '+Math.ceil(hypot(p.
 $('hurt').style.opacity=game.shake*3;
 $('hint').hidden=game.hint<=0;$('hint').textContent=touch?'點任務轉向　長按普攻連擊':'WASD 移動　F 對準目標　P 暫停';
 for(let m of enemies){if(!race.on&&m.hp&&distance(m.pos)<(m===boss?31:19))pin(m.tag,m.pos.x,m.pos.y+(m===boss?4.9:m.kind===2?2.33:1.63),m.pos.z);else m.tag.hidden=true}
+arrangeEnemyTags()
 }
 
+// 先讀取所有原始投影框，再一次套用位移，避免每排一張就觸發版面重算。
+function arrangeEnemyTags(){
+ const tags=enemies.map(m=>m.tag).filter(tag=>!tag.hidden)
+ if(tags.length<2)return
+ const boxes=tags.map(tag=>{
+  const rect=tag.getBoundingClientRect()
+  // 橫向小畫面為角色頭髮預留空間，再計算各排之間的避讓。
+  const lift=innerHeight<=540 && innerWidth>innerHeight && rect.top>=16 ? 8 : 0
+  return {tag,x:(rect.left+rect.right)/2,y:rect.bottom-lift,w:rect.width/2,h:rect.height,lift}
+ }).sort((a,b)=>b.y-a.y)
+ const placed=[]
+ for(const box of boxes){
+  const {tag,x,y,w,h}=box
+  let best=null
+  // 保留頭頂的水平定位。若只差少許間距，允許沿同一排微調。
+  for(let rise=0;rise<=80;rise+=40){
+   const bottom=y-rise
+   if(bottom-h<8)break
+   const row=placed.filter(q=>bottom>q.y-q.h-9 && bottom-h<q.y+9)
+   const options=[x]
+   for(const q of row)options.push(q.x-q.w-w-26,q.x+q.w+w+26)
+   for(const center of options){
+    const shift=center-x
+    if(abs(shift)>24 || center-w<14 || center+w>innerWidth-14)continue
+    if(row.some(q=>abs(center-q.x)<w+q.w+26))continue
+    if(!best || abs(shift)<abs(best.shift))best={shift,rise}
+   }
+   if(best)break
+  }
+  if(best){
+   box.x+=best.shift
+   box.y-=best.rise
+   const rise=best.rise+box.lift
+   if(best.shift || rise)tag.style.transform+=' translate('+best.shift+'px,'+(-rise)+'px)'
+  }else box.y+=box.lift
+  placed.push(box)
+ }
+}
 // 第一章。故事提示不阻擋移動，日誌暫停時間。
 $('log6').onclick=()=>sheet('journal')
 function count6(){return fragments.filter(i=>i.got).length}
@@ -3600,9 +3902,51 @@ grassMat.uniforms.forgePos={value:emberLight.position}
 grassMat.uniforms.forgeColor={value:new V()}
 grassMat.vertexShader='uniform vec3 forgePos,forgeColor;'+grassMat.vertexShader.replace('gl_Position=', 'vec3 delta=p.xyz-forgePos;tint+=forgeColor*max(0.,1.-dot(delta,delta)/17.)*position.y;gl_Position=')
 // 每個命中共用同一批碎片，避免逐顆提交繪製。
-const embers=batch(gem,new T.MeshBasicMaterial(),144)
+const embers=batch(gem,new T.MeshBasicMaterial(),6*(24+28))
 embers.frustumCulled=false;embers.visible=false
 const debrisColor=new T.Color(),emberTip=new T.Color(0xffed93)
+// 由攻擊者指向命中目標的方向決定火星扇面；飛散方向與鏡頭無關。
+const splinterAxis=new V(),up6=new V(0,1,0)
+function impactFan(v,n,t){
+ const fade=1-smoothstep6(t/.215)
+ if(fade<=0)return n
+ const d=v.travel
+ // 以平滑位移與解析導數同步火星位置和長軸，低更新率下也沿切線飛行。
+ const gust=clamp((t-.032)/.07,0,1),offset=smoothstep6(gust),rate=6*gust*(1-gust)/.07
+ const cool=smoothstep6((t-.016)/.009)
+ for(let i=0;i<28;i++){
+  const chip=i%4===0,a=i*2.399963+v.sweep
+  // 錯開水平與垂直取樣，讓扇形有高低變化，避免影響戰鬥亂數。
+  const side=sin(a)*.96,forward=.67+.59*cos(a*3.1)
+  const lift=.15+.56*cos(a)-.32*max(0,-cos(a))
+  splinterAxis.set(d.x*forward-d.z*side,lift,d.z*forward+d.x*side).normalize()
+  const speed=(chip?9:19)*(1+.28*sin(37*i))
+  const path=.21+speed*t*(1-1.52*t)
+  dummy.position.copy(v.center).addScaledVector(splinterAxis,path)
+  const bend=i%8===7&&lift>0?((i&8)?-.49:.365):0
+  dummy.position.y+=v.height+1.7*t-12*t*t+bend*offset
+  if(dummy.position.y<v.center.y+.02)continue
+  if(chip){
+   dummy.rotation.set(a+t*13,a*2+t*18,a+23*t)
+   dummy.scale.set(.061,.113,.046).multiplyScalar(fade)
+   debrisColor.set(i%8===0?0x4b2731:0xff8534)
+  }else{
+   // 速度為位移對時間的導數，火星隨阻力與重力轉向。
+   splinterAxis.multiplyScalar(speed*(1-3.04*t))
+   splinterAxis.y+=1.7-24*t+bend*rate
+   dummy.quaternion.setFromUnitVectors(up6,splinterAxis.normalize())
+   const width=.026+.009*sin(i*17)
+   const length=.24+.146*sin(i*21)
+   dummy.scale.set(width,length+abs(bend)*offset*.26,width).multiplyScalar(fade)
+   // 命中後短碎光比長火線更快冷卻。
+   const heat=smoothstep6((length-.135)/.15)
+   debrisColor.setRGB(4.2,1.46+1.18*sin(i*7),.16).multiplyScalar(fade*(1-cool*(1-heat)*.51))
+  }
+  dummy.updateMatrix();embers.setMatrixAt(n,dummy.matrix);embers.setColorAt(n++,debrisColor)
+ }
+ return n
+}
+function smoothstep6(t){t=clamp(t,0,1);return t*t*(3-2*t)}
 function scatter(v,n){
  const t=.3-v.life
  for(let i=0;i<24;i++){
@@ -3618,39 +3962,170 @@ function scatter(v,n){
   else if(i%2===0)debrisColor.lerp(emberTip,.8)
   embers.setColorAt(n++,debrisColor)
  }
- return n
+ return v.flame?impactFan(v,n,t):n
 }
 const contact6=Array.from({length:6},()=>{
  const o=mesh(scene,new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:flareMap,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}),0,0,0)
  o.visible=false
- return {o,life:0,center:new V()}
+ return {o,life:0,center:new V(),travel:new V(),height:0,land:new Float32Array(12)}
 })
 let reward6=0
 function burst6(m,id,heavy){
+ m.root.userData.struckAt=game.time
  const v=contact6.find(v=>v.life<=0)||contact6[0]
- v.flame=id===0;v.center.copy(m.pos);v.life=.30;v.size=heavy?1.85:.83
+ // 凍結本次連段，不把下一擊的揮動套到還在空中的火星。
+ v.sweep=player.combo*1.41
+ v.land.fill(-1);v.flame=id===0;v.center.copy(m.pos);v.life=.30;v.size=heavy?1.85:.83
  v.o.position.copy(m.pos);v.o.position.y+=m===boss?2:.84
  v.o.material.color.set(tints[id]||'#fff')
  const dir=p.clone().sub(m.pos).normalize()
+ v.height=v.o.position.y-m.pos.y;v.travel.set(-dir.x,0,-dir.z).normalize()
+ if(!v.travel.lengthSq())v.travel.z=-1
  v.o.position.addScaledVector(dir,m===boss?1.67:.76)
- emberLight.position.copy(v.o.position);emberLight.position.y+=.45
+ emberLight.distance=v.flame?3.17:4.8;emberLight.position.copy(v.o.position);emberLight.position.y+=.45
  emberLight.color.copy(v.o.material.color)
 }
 function earned6(text){
  $('earned6').textContent=text
  reward6=game.time+4
 }
+// 共用一批不規則岩屑。面向落點的一側受火光照亮，背面保留冷灰色。
+const impactStones=(()=>{
+ const geo=new T.IcosahedronGeometry(1,0),a=geo.attributes.position
+ for(let i=0;i<a.count;i++){
+  const x=a.getX(i),y=a.getY(i),z=a.getZ(i)
+  a.setXYZ(i,x*(1+.36*y)+.18*z,y+.24*x*z,z*(1-.21*x))
+ }
+ geo.computeVertexNormals()
+ const material=new T.ShaderMaterial({
+  uniforms:{daylight:skyU.day},
+  vertexShader:`varying vec3 stoneNormal,source,stoneLocal;
+  void main(){
+   mat3 basis=mat3(instanceMatrix);
+   vec3 scales=vec3(dot(basis[0],basis[0]),dot(basis[1],basis[1]),dot(basis[2],basis[2]));
+   stoneNormal=normalize(basis*(normal/max(scales,vec3(.000001))));
+   source=instanceColor;
+   stoneLocal=position;
+   gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);
+  }`,
+  fragmentShader:`varying vec3 stoneNormal,source,stoneLocal;uniform float daylight;
+  void main(){
+   float lit=max(0.,dot(normalize(stoneNormal),normalize(source)));
+   vec3 rock=mix(vec3(.027,.023,.070),vec3(.185,.166,.265),smoothstep(.1,.72,stoneNormal.y)*(.6+.4*daylight));
+   vec3 warm=vec3(3.1,.71,.065)*smoothstep(.115,.63,lit)*length(source);
+   // 裂紋固定於石塊局部座標，隨碎片轉動。熱度沿用碰撞餘光。
+   vec3 q=stoneLocal;
+   float split=q.x+.28*q.y-.16*q.z+.21*abs(q.y+.6*q.z)-.11;
+   split+=.38*abs(q.y-.35*q.z+.1)-.48*abs(q.y+.2*q.z-.18);
+   float branch=abs(q.y+.41*q.z-.25*abs(q.x+.1)+.09)+max(0.,-split)*.8;
+   // 背光側沿另一個切面延伸細縫，亮面仍由落點反光主導。
+   float fault=abs(q.z+.24*q.x-.36*abs(q.y+.16)+.15);
+   float line=min(min(abs(split),branch),fault+.12*lit);
+   float aa=clamp(fwidth(line),.018,.18);
+   float hot=smoothstep(.23,.65,length(source));
+   float seam=1.-smoothstep(.016,.036+.54*aa,line);
+   float glow=1.-smoothstep(.012,.105,line);
+   vec3 lava=vec3(1.27,.38,.019)*seam+vec3(.14,.018,.001)*glow;
+   gl_FragColor=vec4(rock+warm+lava*hot,1.);
+   #include <colorspace_fragment>
+  }`
+ })
+ const pieces=batch(geo,material,72),lightVec=new T.Color()
+ // 用同一批投影面貼合地形，岩屑越高，陰影越淡。
+ const shade=batch(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+  transparent:true,depthWrite:false,
+  vertexShader:`varying vec2 plane;varying float weight;
+  void main(){
+   plane=position.xy;weight=instanceColor.r;
+   gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);
+  }`,
+  fragmentShader:`varying vec2 plane;varying float weight;
+  void main(){
+   gl_FragColor=vec4(.007,.004,.011,weight*(1.-smoothstep(.06,1.,dot(plane,plane))));
+   #include <colorspace_fragment>
+  }`
+ }),72)
+ const faceZ=new V(0,0,1),surface=new V()
+ shade.name='chipShade';shade.frustumCulled=false;shade.visible=false
+ pieces.name='impactStones' ;pieces.frustumCulled=false;pieces.visible=false
+ function emit(v,n){
+  const t=.3-v.life,d=v.travel
+  for(let i=0;i<(quality===2?12:6);i++){
+   // 避開正向彈回攻擊者的路線，沿衝擊軸兩側散開。
+   const angle=i*2.39996+.41,rise=4.9+1.9*sin(i*23.2)
+   // 高拋的回彈碎片偏向側翼，低飛碎片仍沿原方向落地。
+   const back=angle+(cos(angle)<-.98?.54:0)
+   const deflect=smoothstep6((rise-5.)/1.2)*smoothstep6((-cos(back)-.48)/.29)
+   const a=back+.73*deflect*(sin(back)<0?1:-1)
+   const velocity=5.25+2.4*sin(i*47.2)+1.85*cos(a)
+   const dx=d.x*cos(a)-d.z*sin(a),dz=d.z*cos(a)+d.x*sin(a)
+   const radius=.132+.047*cos(i*17.3),size=radius*min(1,v.life*17)
+   // 首次觸地時回推碰撞時間，鎖定旋轉與落點。縮小退場不改變拋物線。
+   if(v.land[i]<0){
+    const r=.73+t*velocity
+    if(v.center.y+.17+t*(rise-25*t)<=ground(v.center.x+r*dx,v.center.z+r*dz)+radius+.003){
+     let lo=0,hi=t
+     for(let j=0;j<9;j++){
+      const u=(lo+hi)*.5,dist=.73+u*velocity
+      if(v.center.y+.17+u*(rise-25*u)>ground(v.center.x+dist*dx,v.center.z+dist*dz)+radius+.003)lo=u
+      else hi=u
+     }
+     v.land[i]=hi
+    }
+   }
+   const age=v.land[i]<0?t:v.land[i],r=.73+age*velocity
+   const x=v.center.x+r*dx,z=v.center.z+r*dz
+   dummy.position.set(x,v.land[i]<0?v.center.y+.17+t*(rise-25*t):ground(x,z)+size,z)
+   // 薄片與塊石交錯，逆向碎片保留較短的飛行距離。
+   const shard=sin(i*14.8+.7),spin=age*(1+.33*shard)
+   dummy.rotation.set(i+spin*17,2*a+spin*11,a-spin*14)
+   dummy.scale.set(size*(1.36+.53*shard),size*.78,size*(.67-.24*shard));dummy.updateMatrix()
+   pieces.setMatrixAt(n,dummy.matrix)
+   const f=v.life*3.8/max(.1,hypot(x-v.center.x,z-v.center.z))
+   if(quality===2){
+    const base=ground(x,z),gap=max(0,dummy.position.y-base-size)
+    surface.set(base-ground(x+.12,z),.12,base-ground(x,z+.12)).normalize()
+    dummy.position.set(x,base+.029,z)
+    dummy.quaternion.setFromUnitVectors(faceZ,surface)
+    const spread=size*(1.93+gap*.85)
+    dummy.scale.set(spread,spread*.91,1);dummy.updateMatrix()
+    shade.setMatrixAt(n,dummy.matrix)
+    shade.setColorAt(n,lightVec.setRGB(.64/(1+gap*5),0,0))
+   }
+   pieces.setColorAt(n++,lightVec.setRGB((v.center.x-x)*f,.28*f,(v.center.z-z)*f))
+  }
+  return n
+ }
+ function commit(n){
+  shade.count=quality===2?n:0;shade.visible=shade.count>0
+  if(shade.visible){shade.instanceMatrix.needsUpdate=true;shade.instanceColor.needsUpdate=true}
+  pieces.count=n;pieces.visible=n>0
+  if(n){pieces.instanceMatrix.needsUpdate=true;pieces.instanceColor.needsUpdate=true}
+ }
+ return {emit,commit}
+})()
+// 保留命中峰值。火苗消退時延長近處受光，整段平滑熄滅。
+function contactLight6(v){
+ const t=v.life
+ if(!quality)return 0
+ if(!v.flame || t>=1/6)return 45*t*t
+ const u=t*6
+ const shoulder=u*(1-u)
+ return 1.25*(smoothstep6(u)+1.6*shoulder*shoulder)
+}
 function show6(dt){
- emberLight.intensity=0;let fragmentsCount=0,fireCount=0
+ emberLight.intensity=0;let fragmentsCount=0,fireCount=0,stones=0
  for(const v of contact6){
   v.life-=dt
   if(!(v.o.visible=v.life>0))continue
   if(v.flame)fireCount=fireVolume.emit(v,fireCount)
+  if(quality&&v.flame)stones=impactStones.emit(v,stones)
   if(quality)fragmentsCount=scatter(v,fragmentsCount)
   v.o.quaternion.copy(camera.quaternion)
   v.o.scale.setScalar(v.size*(1.5-v.life*1.7))
-  v.o.material.opacity=v.life*(v.size<1?.84:3.7);emberLight.intensity=max(emberLight.intensity,quality?45*v.life*v.life:0)
+  v.o.material.opacity=v.life*(v.size<1?.84:3.7);emberLight.intensity=max(emberLight.intensity,contactLight6(v))
  }
+ impactStones.commit(stones)
  fireVolume.commit(fireCount)
  embers.count=fragmentsCount;embers.visible=fragmentsCount>0
  if(fragmentsCount){embers.instanceMatrix.needsUpdate=true;embers.instanceColor.needsUpdate=true}
@@ -3813,7 +4288,7 @@ for(let [o,m,col] of src){
 let geo=o.geometry.clone().applyMatrix4(m),offset=vertices.length/3;
 let {position,normal}=geo.attributes;
 vertices.push(...position.array);normals.push(...normal.array);
-let code=o.material.uniforms?.hair?.value?(o.material===paint(silver,true)?2:3):o.material===paint(red)?1:0;
+let code=o.material.uniforms?.strikeLight?4:o.material.uniforms?.hair?.value?(o.material===paint(silver,true)?2:3):o.material===paint(red)?1:0;
 for(let i=0;i<position.count;i++){colors.push(col.r,col.g,col.b);dyes.push(code)}
 if(geo.index){for(let k of geo.index.array)indices.push(offset+k)}
 else for(let k=0;k<position.count;k++)indices.push(offset+k)
@@ -3829,6 +4304,29 @@ for(let m of enemies){
 if(!models.has(m.kind)){bake(m.o);models.set(m.kind,m.o.children.filter(c=>c!==m.bubble))}
 else{for(let o of [...m.o.children])if(o!==m.bubble)m.o.remove(o);
 for(let o of models.get(m.kind))m.o.add(o.clone())}}
+// 烘焙後只讓標記為 4 的外殼與葉片反光，保留面具及眼睛底色。
+const shellMat=modelMat.clone()
+shellMat.uniforms.lightDir=modelMat.uniforms.lightDir
+shellMat.uniforms.strikeLight={value:0}
+shellMat.vertexShader='varying float shellMask;'+modelMat.vertexShader.replace('comb=step(1.5,dye);','shellMask=step(3.5,dye);comb=step(1.5,dye)*(1.-shellMask);')
+shellMat.fragmentShader='varying float shellMask;uniform float strikeLight;'+modelMat.fragmentShader.replace('gl_FragColor=vec4(color,1.);',`
+ // 讓掠射面接住亮閃，正面保留外殼色與葉片明暗。
+ float grazing=1.-clamp(abs(dot(n,v)),0.,1.);
+ float glint=smoothstep(.55,.99,grazing);
+ vec3 hitLight=mix(vec3(.245,.132,.061),vec3(.83,.54,.26),glint);
+ color+=hitLight*strikeLight*shellMask;
+ gl_FragColor=vec4(color,1.);`)
+// 同類敵人共享模型。複製完成後，逐次繪製前寫入各自的受擊亮度，避免相鄰敵人共用上次的值。
+for(const m of enemies)m.o.traverse(piece=>{
+ if(piece.material===modelMat)piece.material=shellMat
+ if(!piece.material?.uniforms?.strikeLight)return
+ piece.onBeforeRender=()=>{
+  const age=game.time-(m.root.userData.struckAt??-1)
+  const fade=age>=0&&age<.11?1-age/.11:0
+  piece.material.uniforms.strikeLight.value=fade*fade
+  piece.material.uniformsNeedUpdate=true
+ }
+})
 // 在草原路段移除擋路的樹石，保留地標與聚落碰撞
 for(let i=obstacles.length-1;i>=0;i--){let [x,z,r]=obstacles[i];if(r<1&&onTrack(x,z))obstacles.splice(i,1)}
 for(let o of [trees,stones])for(let i=0;i<o.count;i++){let a=o.instanceMatrix.array;
