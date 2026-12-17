@@ -20,6 +20,11 @@ h1{font-size:min(8.4vw,15vh);line-height:1.25}
 #sig{color:#fff5d4;letter-spacing:.26em;font-size:clamp(10px,1.2vw,16px);margin-bottom:2vh}
 .primary{padding:0 36px;background:linear-gradient(#fffcef,#ffe9b7);color:#28425a;letter-spacing:.17em;font-size:18px;box-shadow:inset 0 0 0 4px #fff9e8,inset 0 0 0 5px #c9a763,0 5px 20px #173a5055}
 #help{margin-left:12px;background:#112f5080;font-size:20px}
+#rigStatus{display:none;position:absolute;right:var(--r);top:var(--t);padding:8px 14px;border-radius:20px;background:#112941db;color:#fff6df;font-size:14px;pointer-events:none}
+body[data-rig="loading"] #rigStatus{display:flex;align-items:center;gap:9px}
+#rigStatus::before{content:"";width:9px;height:9px;border:2px solid var(--gold);transform:rotate(45deg)}
+@media(prefers-reduced-motion:no-preference){#rigStatus::before{animation:rigPulse 1s ease-in-out infinite alternate}}
+@keyframes rigPulse{from{opacity:.35}to{opacity:1}}
 #version{position:absolute;right:var(--r);bottom:var(--b);letter-spacing:.17em;font-size:12px}
 #hud,#labels,#hurt{pointer-events:none;text-shadow:0 1px 4px #112639}
 #hud button{pointer-events:auto}
@@ -140,7 +145,7 @@ button:focus-visible{outline:3px solid white;outline-offset:3px}
 <canvas id="view"></canvas>
 <div id="labels"></div><div id="hurt"></div>
 <section id="cover"><div id="intro"><div id="sig">✧　SONG OF THE SKY ISLES</div><h1>風嶼之歌</h1><h2 id="sub">星穹彼岸</h2>
-<button id="start" aria-live="polite" class="primary" disabled>晴風原野載入中…</button><button id="help" disabled aria-label="操作說明">?</button><button id="gallery" disabled>角色圖鑑</button><button id="trial" disabled>逐風試煉 <small id="record">限時穿環</small></button></div><div id="version">VRM 測試版　 /　 V1.5</div></section>
+<button id="start" aria-live="polite" class="primary" disabled>晴風原野載入中…</button><button id="help" disabled aria-label="操作說明">?</button><button id="gallery" disabled>角色圖鑑</button><button id="trial" disabled>逐風試煉 <small id="record">限時穿環</small></button></div><span id="rigStatus" role="status">角色載入中…</span><div id="version">VRM 測試版　 /　 V1.5</div></section>
 <section id="studio" hidden><article><small>✦　旅人圖鑑　 /　 VRM</small><h2 id="name8"></h2><div id="info8"></div><p id="bio8"></p><div id="moves8"></div><div id="roster8"></div></article><div id="tools11"><span id="model11" role="status"></span><button id="import11">試穿 VRM</button><button id="toggle11">切換新舊</button><button id="reset11">還原</button><input hidden id="local11" type="file" accept=".vrm"></div><div id="hint8">↔　水平拖曳旋轉角色</div><button id="back8" aria-label="返回">✕</button><button id="zoom8">特寫</button></section>
 <section id="hud" hidden>
 <canvas id="mini" width="192" height="192"></canvas><button id="mapBtn">地圖</button>
@@ -2992,6 +2997,8 @@ function frame(ms){
 requestAnimationFrame(frame);let dt=min(.095,(ms-last)/1000);last=ms;
 if(document.hidden||!['play','title'].includes(game.mode))return;
 game.time+=dt;wind.value=game.time;rotor.rotation.z+=dt*.32;clouds.rotation.y+=dt*.002;
+// 標題和圖鑑等待模型就緒，進入遊戲或載入失敗時仍可使用幾何角色。
+hero.root.visible=hero.shade.visible=game.mode!=='title'||document.body.dataset.rig!=='loading';
 lootGroup.visible=!race.on&&game.mode!=='title';if(game.mode==='play'){for(let left=dt;left>0&&game.mode==='play';left-=1/60)tick(min(left,1/60))}
 cycle(dt);animateHero(dt);cameraStep();effects(dt);spellView(dt);if(game.mode!=='title')UI();
 else for(let m of enemies){m.root.visible=distance(m.pos)<28&&distance(m.pos)>8;m.tag.hidden=true;m.ring.visible=false} 
