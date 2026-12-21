@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>風嶼之歌 · 星穹彼岸</title>
+<title>風之精靈 · 星穹彼岸</title>
 <style>
 /* 全螢幕畫布與安全區 */
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -229,13 +229,13 @@ button:focus-visible{outline:3px solid white;outline-offset:3px}
 <!-- 標題與操作圖示皆由文字、向量路徑及即時場景組合 -->
 <canvas id="view"></canvas>
 <div id="labels"></div><div id="hurt"></div>
-<section id="cover"><div id="intro"><div id="sig">✧　SONG OF THE SKY ISLES</div><h1>風嶼之歌</h1><h2 id="sub">星穹彼岸</h2>
-<button id="start" aria-live="polite" class="primary" disabled>晴風原野載入中…</button><button id="help" disabled aria-label="操作說明">?</button><button id="gallery" disabled>角色圖鑑</button><button id="trial" disabled>逐風試煉 <small id="record">限時穿環</small></button><a hidden id="tourLink">風景巡覽</a></div><span id="rigStatus" role="status">角色載入中…</span><div id="version">風之旅人　 /　 V8.6</div></section>
-<section id="studio" hidden><article><small>✦　旅人圖鑑　 /　 VRM</small><h2 id="name8"></h2><div id="info8"></div><p id="bio8"></p><div id="moves8"></div><div id="roster8"></div></article><div id="tools11"><span id="model11" role="status"></span><button id="import11">試穿 VRM</button><button id="toggle11">切換新舊</button><button id="reset11">還原</button><input hidden id="local11" type="file" accept=".vrm"></div><div id="hint8">↔ 拖曳旋轉　·　僅供預覽，試煉由燼羽出戰</div><button id="back8" aria-label="返回">✕</button><button id="zoom8">特寫</button></section>
+<section id="cover"><div id="intro"><div id="sig">✧　SPIRIT OF THE WIND</div><h1>風之精靈</h1><h2 id="sub">星穹彼岸</h2>
+<button id="start" aria-live="polite" class="primary" disabled>晴風原野載入中…</button><button id="help" disabled aria-label="操作說明">?</button><button id="gallery" disabled>角色圖鑑</button><button id="trial" disabled>逐風試煉 <small id="record">限時穿環</small></button><a hidden id="tourLink">風景巡覽</a></div><span id="rigStatus" role="status">角色載入中…</span><div id="version">風之旅人　 /　 V8.6.1</div></section>
+<section id="studio" hidden><article><small>✦　旅人圖鑑　 /　 VRM</small><h2 id="name8"></h2><div id="info8"></div><p id="bio8"></p><div id="moves8"></div><div id="roster8"></div></article><div id="tools11"><span id="model11" role="status"></span><button id="import11">試穿 VRM</button><button id="toggle11">切換新舊</button><button id="reset11">還原</button><input hidden id="local11" type="file" accept=".vrm"></div><div id="hint8">↔ 拖曳旋轉　·　僅供預覽，試煉由小羽出戰</div><button id="back8" aria-label="返回">✕</button><button id="zoom8">特寫</button></section>
 <section id="hud" hidden><div id="boss6" hidden><span id="bossTitle6"></span><div class="bar"><i id="bossLife6"></i></div></div><div id="earned6" hidden role="status"></div><button id="log6"><span id="chapter6"></span><small id="lead6"></small></button>
 <canvas id="mini" width="192" height="192"></canvas><button id="mapBtn">地圖</button>
 <button id="fold9" aria-label="選單" aria-expanded="false">☰</button><div id="menus"><button id="bagBtn">背包</button><button id="charBtn">角色</button><button id="setBtn">設定</button></div>
-<div id="hero"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#b94a31" stroke="#ffd78e"/><path fill="#ffd66a" d="M21 5Q37 17 32 31Q21 43 12 31Q7 23 15 16L16 24Q24 17 21 5"/><path fill="#fff" d="M23 21Q32 35 21 35Q14 32 23 21"/></svg><span id="who">燼羽</span> <span id="hpText"></span><div class="bar"><i id="hp"></i></div></div>
+<div id="hero"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#b94a31" stroke="#ffd78e"/><path fill="#ffd66a" d="M21 5Q37 17 32 31Q21 43 12 31Q7 23 15 16L16 24Q24 17 21 5"/><path fill="#fff" d="M23 21Q32 35 21 35Q14 32 23 21"/></svg><span id="who">小羽</span> <span id="hpText"></span><div class="bar"><i id="hp"></i></div></div>
 <div id="quest" role="button" aria-label="轉向目標"><span id="dirIcon">➤</span><span id="route"></span></div><div id="pace" hidden></div><span id="fps">— FPS</span><button id="pauseBtn" aria-label="暫停">Ⅱ</button>
 <div id="stamina"><span></span><div class="bar"><i></i></div></div>
 <div id="party"></div>
@@ -250,7 +250,7 @@ button:focus-visible{outline:3px solid white;outline-offset:3px}
 <section id="modal" role="dialog" aria-modal="true" aria-labelledby="mt" aria-describedby="message" hidden><article><h2 id="mt"></h2><p id="message"></p><button id="ok" class="primary">繼續</button><button id="retry">重新挑戰</button></article></section>
 <div id="rotate"><div>
 <svg viewBox="0 0 200 160" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="100" cy="80" r="68" opacity=".32"/><circle cx="100" cy="80" r="73" stroke-dasharray="1 5"/><path d="M39 61A63 63 0 0 1 136 29l-14 1m14-1-6-14M161 99A63 63 0 0 1 64 131l14-1m-14 1 6 14" stroke-width="2"/><rect x="51" y="52" width="98" height="56" rx="9" stroke-width="2"/><path d="M141 74v12M62 93l18-19 10 11 21-23 22 31z" fill="#a1e2df44"/><path d="M91 57l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM18 65l3 11 8 3-8 2-3 10-2-10-9-2 9-3zM182 65l3 11 8 3-8 2-3 10-2-10-9-2 9-3z" fill="currentColor"/></svg>
-<h2>風嶼之歌</h2><small>SONG OF THE SKY ISLES</small>
+<h2>風之精靈</h2><small>SPIRIT OF THE WIND</small>
 <button id="landscape86" class="primary">全螢幕橫向遊玩</button>
 <p id="rotateNote86" role="status">也可以直接將手機轉橫<br>左手滑動移動，右手拖曳轉向</p>
 </div></div>
@@ -2890,10 +2890,10 @@ function badge5(i){
 // 隊伍：以共用骨架搭配角色專屬髮型、武器和服裝色
 const elements=['火','水','雷','冰','風','岩'],tints=['#FF6B35','#4FC3F7','#B47CFF','#9FF3FF','#6FE3C1','#F5C542'];
 const party=[
-['燼羽','單手劍','赤焰突進','日輪燼落',6,0xd3ddf9,'總是第一個站到夥伴前面。'],
-['澪汐','法器','潮汐之環','星海祈願',10,0x73c6fc,'喜歡收集沿途的小花。'],
-['紫弦','弓','連鎖雷鳴','萬雷之庭',8,0x7446b9,'總在尋找下一個挑戰。'],
-['凜霜','長槍','冰棘環','永冬領域',9,0xd6fbff,'聽得見雪花落地的聲音。']
+['小羽','單手劍','赤焰突進','日輪燼落',6,0xd3ddf9,'總是第一個站到夥伴前面。'],
+['朵朵','法器','潮汐之環','星海祈願',10,0x73c6fc,'喜歡收集沿途的小花。'],
+['紫月','弓','連鎖雷鳴','萬雷之庭',8,0x7446b9,'總在尋找下一個挑戰。'],
+['白雪','長槍','冰棘環','永冬領域',9,0xd6fbff,'聽得見雪花落地的聲音。']
 ].map(([name,weapon,e,q,cd,hair,bio],id)=>({name,weapon,e,q,cd,hair,bio,id,hp:100,max:100,energy:0,timer:0,level:1,atk:85,def:40,xp:0}));
 let active=0,swap=0,zoom=0,zone=null;
 const current=()=>party[active],weapons=[hero.sword],extras=[],costume=[];
@@ -3582,7 +3582,7 @@ const fireVolume=buildFireVolume()
 function reward84(c,title,detail){
  const panel=document.createElement('div')
  panel.id='reward84';panel.setAttribute('role','status')
- panel.innerHTML='<div class="halo84"></div><small>✧　風 嶼 之 歌　✧</small><strong>'+title+'</strong><b>'+c.name+'　'+detail+'</b><span>生命 '+c.max+'　 攻擊 '+c.atk+'　 防禦 '+c.def+'</span>'
+ panel.innerHTML='<div class="halo84"></div><small>✧　風 之 精 靈　✧</small><strong>'+title+'</strong><b>'+c.name+'　'+detail+'</b><span>生命 '+c.max+'　 攻擊 '+c.atk+'　 防禦 '+c.def+'</span>'
  for(let j=0;j<24;j++){
   const star=document.createElement('i'),angle=j*TAU/24
   star.textContent='✦';star.style.cssText='--dx:'+Math.round(cos(angle)*(110+j%5*32))+'px;--dy:'+Math.round(sin(angle)*(74+j%3*30))+'px;animation-delay:'+j%6*.045+'s'
@@ -3943,7 +3943,7 @@ function journal6(line,btn){
  if(journey.event)eventPage6(line,btn)
  line('風嶼手記　／　第一章','p').className='eyebrow6'
  line(bossDown?'風再起時':goal?'散落的鐘聲':'無風的清晨','h2')
- line(journey.home?'燼羽，今晚我再也不用一個人守著鐘繩了。阿爹教我把這三聲鐘打成一首歌，取名叫《風嶼之歌》。　—— 阿嵐':bossDown?'晨鐘再度響起。這一次，連最遠的浮島也聽見了。':!goal?'燼羽，在海上等我的船今晚就要回來了。\n可是風停了，村裡的引航鐘也啞了。\n請來晨鈴村。我在鐘下等你。　—— 守鐘人 阿嵐':'巨獸吞下季風，把鐘心震成三枚星脈碎片。\n用不同元素擊破守衛的盾，收齊碎片，前往嵐冠山巔。','p').className='letter6'
+ line(journey.home?'小羽，今晚我再也不用一個人守著鐘繩了。阿爹教我把這三聲鐘打成一首歌，取名叫《風之精靈》。　—— 阿嵐':bossDown?'晨鐘再度響起。這一次，連最遠的浮島也聽見了。':!goal?'小羽，在海上等我的船今晚就要回來了。\n可是風停了，村裡的引航鐘也啞了。\n請來晨鈴村。我在鐘下等你。　—— 守鐘人 阿嵐':'巨獸吞下季風，把鐘心震成三枚星脈碎片。\n用不同元素擊破守衛的盾，收齊碎片，前往嵐冠山巔。','p').className='letter6'
  line('星脈碎片 '+count6()+'/3　·　'+(bossDown?(journey.home?'第一章完成':'回村收信'):'下一站　'+destination6())).className='trail7'
  const who=nearby6();if(who)btn('與'+who.name+'交談',()=>talk6(line,btn,who),true).id='talk6'
  btn('循風指路　F',()=>{$('sheetX').click();faceGoal()},true)
@@ -5262,7 +5262,7 @@ function portraitMaterial(m,label){
    float socket85=smoothstep(.008,.038,bind85.z)*smoothstep(.004,.018,side85)*(1.-smoothstep(.068,.088,side85))
     *smoothstep(1.403,1.423,bind85.y)*(1.-smoothstep(1.468,1.483,bind85.y));
    transformed.xy+=(transformed.xy-position.xy)*vec2(width85-1.,height85-1.)*socket85;
-   // 澪汐的上眼皮較高。只在大幅閉合的末段追加少量覆蓋，保留原本睜眼高度。
+   // 朵朵的上眼皮較高。只在大幅閉合的末段追加少量覆蓋，保留原本睜眼高度。
    if(role4==1.){
     float travel85=transformed.y-position.y;
     float seal85=smoothstep(.007,.014,abs(travel85))*socket85;
